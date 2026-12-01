@@ -1,0 +1,142 @@
+extends Node2D
+## 独立小游戏：实例化此场景，通过 completed 信号接入主游戏。
+signal completed
+
+enum Action { IDLE, LOOK, WRITE }
+enum Result { PLAYING, CAUGHT, WON }
+
+const TARGET_SECONDS := 30.0
+const RESTART_DELAY := 1.2
+
+var action: Action = Action.IDLE
+var result: Result = Result.PLAYING
+var written_seconds := 0.0
+var result_age := 0.0
+var focused := true
+var held_keys: Dictionary = {}
+# 场景引用只在主控层组装；老师节点不读取玩家或 HUD。
+@onready var teacher = $World/Teacher
+@onready var camera = $PlayerCamera
+@onready var hud = $HUD/Interface
+@onready var writing_ink = $World/PlayerDesk/WritingInk
+@onready var hand = $World/PlayerDesk/WritingHand
+
+
+func _ready() -> void:
+	teacher.state_changed.connect(_on_teacher_state_changed)
+	hud.configure(TARGET_SECONDS)
+	hud.set_paused(not focused)
+	_restart()
+
+
+func _restart() -> void:
+	action = Action.IDLE
+	result = Result.PLAYING
+	teacher.reset()
+	written_seconds = 0.0
+	camera.reset()
+	hand.reset()
+	result_age = 0.0
+	hud.reset()
+	# 重开时仍按住的键要先释放，防止 Enter 直接开始抄写。
+	_update_view()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		focused = false
+		if is_node_ready():
+			hud.set_paused(true)
+		action = Action.IDLE
+		held_keys.clear()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		focused = true
+		if is_node_ready():
+			hud.set_paused(false)
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or event.echo:
+		return
+	var key := (event as InputEventKey).physical_keycode
+	if key not in [KEY_W, KEY_ENTER, KEY_KP_ENTER]:
+		return
+	get_viewport().set_input_as_handled()
+	if not event.pressed:
+		held_keys.erase(key)
+		if (key == KEY_W and action == Action.LOOK) or (
+			key in [KEY_ENTER, KEY_KP_ENTER] and action == Action.WRITE
+		):
+			action = Action.IDLE
+		return
+	if held_keys.has(key) or not focused:
+		return
+	held_keys[key] = true
+	if result != Result.PLAYING:
+		if key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= RESTART_DELAY:
+			_restart()
+		return
+	# 被互斥锁挡住的按键不会在另一个键松开后自动生效。
+	if action != Action.IDLE:
+		return
+	if key == KEY_W:
+		action = Action.LOOK
+	else:
+		action = Action.WRITE
+		if teacher.watching:
+			_finish(Result.CAUGHT)
+
+
+func _process(delta: float) -> void:
+	if not focused:
+		_update_view()
+		return
+	if result == Result.PLAYING:
+		_advance_game(delta)
+	else:
+		result_age += delta
+	_update_view(delta)
+
+
+func _advance_game(delta: float) -> void:
+	# 按状态切换的时间边界分段，避免低帧率让抄写跨过老师转身的瞬间。
+	var remaining := delta
+	while remaining > 0.0 and result == Result.PLAYING:
+		if teacher.watching and action == Action.WRITE:
+			_finish(Result.CAUGHT)
+			return
+		var step := minf(remaining, teacher.remaining_seconds)
+		if action == Action.WRITE:
+			var needed := TARGET_SECONDS - written_seconds
+			if needed <= step:
+				written_seconds = TARGET_SECONDS
+				_finish(Result.WON)
+				return
+			written_seconds += step
+		remaining -= step
+		teacher.advance(step)
+
+
+func _finish(next_result: Result) -> void:
+	result = next_result
+	action = Action.IDLE
+	result_age = 0.0
+	hud.show_result(result == Result.CAUGHT, written_seconds)
+	if result == Result.WON:
+		completed.emit()
+
+
+func _on_teacher_state_changed(watching: bool) -> void:
+	if watching and action == Action.WRITE and result == Result.PLAYING:
+		_finish(Result.CAUGHT)
+
+
+func _update_view(delta: float = 0.0) -> void:
+	var caught := result == Result.CAUGHT
+	camera.update_view(delta, action == Action.LOOK or caught, caught, result_age)
+	writing_ink.set_progress(written_seconds / TARGET_SECONDS)
+	hud.update_progress(written_seconds)
+	hud.update_actions(action == Action.LOOK, action == Action.WRITE)
+	hand.update_view(delta, action == Action.WRITE)
+	var ended := result != Result.PLAYING
+	hud.update_result(ended, result_age, ended and result_age >= RESTART_DELAY)
