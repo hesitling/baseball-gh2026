@@ -1,0 +1,68 @@
+extends Control
+
+signal action_requested
+signal pause_requested
+
+@export var health_pip_scene: PackedScene
+
+@onready var time_label: Label = %TimeLabel
+@onready var time_bar: ProgressBar = %TimeBar
+@onready var health_display: HBoxContainer = %HealthDisplay
+@onready var overlay: Control = $RoundOverlay
+@onready var overlay_title: Label = %OverlayTitle
+@onready var overlay_description: Label = %OverlayDescription
+@onready var overlay_accent: ColorRect = %OverlayAccent
+@onready var action_button: Button = %ActionButton
+@onready var pause_button: Button = %PauseButton
+
+
+func configure(duration: float, lives: int) -> void:
+	time_bar.max_value = duration
+	for pip in health_display.get_children():
+		health_display.remove_child(pip)
+		pip.queue_free()
+	for index in range(lives):
+		health_display.add_child(health_pip_scene.instantiate())
+
+
+func update_time(seconds: float) -> void:
+	time_label.text = "%05.2f" % seconds
+	time_label.theme_type_variation = &"WarningLabel" if seconds < 10.0 and seconds > 0.0 else &""
+	time_bar.value = seconds
+
+
+func update_health(lives: int) -> void:
+	for index in range(health_display.get_child_count()):
+		var pip: Control = health_display.get_child(index)
+		pip.modulate.a = 1.0 if index < lives else 0.26
+
+
+func show_overlay(title: String, description: String, action: String, accent: StringName = &"primary") -> void:
+	overlay_title.text = title
+	overlay_description.text = description
+	overlay_accent.color = get_theme_color(accent, &"HUD")
+	action_button.text = action
+	pause_button.hide()
+	overlay.show()
+
+
+func hide_overlay() -> void:
+	overlay.hide()
+	pause_button.show()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		_on_pause_pressed()
+		get_viewport().set_input_as_handled()
+	elif overlay.visible and event.is_action_pressed(&"ui_accept"):
+		_on_action_pressed()
+		get_viewport().set_input_as_handled()
+
+
+func _on_action_pressed() -> void:
+	action_requested.emit()
+
+
+func _on_pause_pressed() -> void:
+	pause_requested.emit()

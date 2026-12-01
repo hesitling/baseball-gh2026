@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://art/hud_material_dark.tres" id="1_theme"]
+
+[node name="HealthPip" type="PanelContainer"]
+custom_minimum_size = Vector2(38, 34)
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"HealthPip"
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"HealthPipLabel"
+theme_override_font_sizes/font_size = 21
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1

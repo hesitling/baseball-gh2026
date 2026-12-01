@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://fall_zone.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://hud.tscn" id="4_hud"]
+
+[node name="FallZone" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="RoundTimer" type="Timer" parent="."]
+process_physics_priority = 10
+process_callback = 0
+wait_time = 40.0
+one_shot = true
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+position = Vector2(40, 110)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(920, 570)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="Interface" instance=ExtResource("4_hud")]
+
+[connection signal="timeout" from="RoundTimer" to="." method="_on_round_timeout"]
+[connection signal="health_changed" from="Player" to="." method="_on_health_changed"]
+[connection signal="action_requested" from="Interface/HUD" to="." method="_on_action_requested"]
+[connection signal="pause_requested" from="Interface/HUD" to="." method="_on_pause_requested"]

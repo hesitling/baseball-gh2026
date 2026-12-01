@@ -1,0 +1,235 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://health_pip.tscn" id="2_pip"]
+[ext_resource type="Theme" path="res://art/hud_material_dark.tres" id="3_theme"]
+
+[sub_resource type="SystemFont" id="SystemFont_mono"]
+font_names = PackedStringArray("IBM Plex Mono", "DejaVu Sans Mono", "Consolas", "Menlo")
+font_weight = 600
+
+[node name="HUD" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+script = ExtResource("1_hud")
+health_pip_scene = ExtResource("2_pip")
+
+[node name="HeaderSurface" type="Panel" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_type_variation = &"StatusBar"
+
+[node name="FooterSurface" type="Panel" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+mouse_filter = 2
+theme_type_variation = &"StatusBar"
+
+[node name="Brand" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 31.0
+offset_right = 360.0
+offset_bottom = 78.0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_font_sizes/font_size = 33
+text = "FALL ZONE"
+vertical_alignment = 1
+
+[node name="TimeCaption" type="Label" parent="."]
+layout_mode = 0
+offset_left = 803.0
+offset_top = 12.0
+offset_right = 1037.0
+offset_bottom = 35.0
+theme_type_variation = &"SecondaryLabel"
+theme_override_font_sizes/font_size = 16
+text = "剩余时间"
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 803.0
+offset_top = 34.0
+offset_right = 1037.0
+offset_bottom = 89.0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_font_sizes/font_size = 46
+text = "40.00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimeBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 803.0
+offset_top = 93.0
+offset_right = 1037.0
+offset_bottom = 96.0
+mouse_filter = 2
+max_value = 40.0
+step = 0.0
+value = 40.0
+show_percentage = false
+
+[node name="HealthCaption" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1397.0
+offset_top = 37.0
+offset_right = 1455.0
+offset_bottom = 71.0
+theme_type_variation = &"SecondaryLabel"
+text = "生命"
+vertical_alignment = 1
+
+[node name="HealthDisplay" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1464.0
+offset_top = 37.0
+offset_right = 1630.0
+offset_bottom = 71.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Pip1" parent="HealthDisplay" instance=ExtResource("2_pip")]
+layout_mode = 2
+
+[node name="Pip2" parent="HealthDisplay" instance=ExtResource("2_pip")]
+layout_mode = 2
+
+[node name="Pip3" parent="HealthDisplay" instance=ExtResource("2_pip")]
+layout_mode = 2
+
+[node name="PauseButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1703.0
+offset_top = 27.0
+offset_right = 1800.0
+offset_bottom = 81.0
+mouse_default_cursor_shape = 2
+text = "暂停"
+
+[node name="ControlsHint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 1038.0
+offset_right = 620.0
+offset_bottom = 1070.0
+theme_type_variation = &"SecondaryLabel"
+theme_override_font_sizes/font_size = 18
+text = "WASD / 方向键  移动       Esc  暂停 / 继续"
+vertical_alignment = 1
+
+[node name="WarningLegend" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1570.0
+offset_top = 1038.0
+offset_right = 1800.0
+offset_bottom = 1070.0
+theme_type_variation = &"WarningLabel"
+theme_override_font_sizes/font_size = 18
+text = "●  碎片落点预警"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RoundOverlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="RoundOverlay"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 110.0
+offset_right = 1800.0
+offset_bottom = 1030.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.48)
+
+[node name="Card" type="Panel" parent="RoundOverlay"]
+layout_mode = 0
+offset_left = 600.0
+offset_top = 366.0
+offset_right = 1240.0
+offset_bottom = 774.0
+mouse_filter = 2
+theme_type_variation = &"OverlayCard"
+
+[node name="OverlayAccent" type="ColorRect" parent="RoundOverlay/Card"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.815686, 0.737255, 1, 1)
+
+[node name="OverlayTitle" type="Label" parent="RoundOverlay/Card"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 35.0
+offset_top = 66.0
+offset_right = 605.0
+offset_bottom = 155.0
+theme_override_font_sizes/font_size = 62
+text = "坠落区"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OverlayDescription" type="Label" parent="RoundOverlay/Card"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 35.0
+offset_top = 168.0
+offset_right = 605.0
+offset_bottom = 212.0
+theme_type_variation = &"SecondaryLabel"
+theme_override_font_sizes/font_size = 23
+text = "红圈扩满时碎片落地，撑过 40 秒即可通关。"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionButton" type="Button" parent="RoundOverlay/Card"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 170.0
+offset_top = 255.0
+offset_right = 470.0
+offset_bottom = 317.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 23
+text = "开始游戏"
+
+[node name="EnterHint" type="Label" parent="RoundOverlay/Card"]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 336.0
+offset_right = 390.0
+offset_bottom = 371.0
+theme_type_variation = &"SecondaryLabel"
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_font_sizes/font_size = 17
+text = "Enter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="PauseButton" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="RoundOverlay/Card/ActionButton" to="." method="_on_action_pressed"]
