@@ -115,14 +115,18 @@ mouse_default_cursor_shape = 2
 text = "暂停"
 
 [node name="ControlsHint" type="Label" parent="."]
-layout_mode = 0
-offset_left = 40.0
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -290.0
 offset_top = 1038.0
-offset_right = 620.0
+offset_right = 290.0
 offset_bottom = 1070.0
+grow_horizontal = 2
 theme_type_variation = &"SecondaryLabel"
 theme_override_font_sizes/font_size = 18
 text = "WASD / 方向键  移动       Esc  暂停 / 继续"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="WarningLegend" type="Label" parent="."]
