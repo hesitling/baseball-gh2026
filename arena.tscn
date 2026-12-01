@@ -1,13 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://arena.gd" id="1_arena"]
 [ext_resource type="Texture2D" path="res://art/square.tres" id="2_square"]
-[ext_resource type="Shader" path="res://art/arena_grid.gdshader" id="3_grid"]
 [ext_resource type="Script" path="res://fragment_spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://fragment.tscn" id="5_fragment"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_grid"]
-shader = ExtResource("3_grid")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
 size = Vector2(1840, 40)
@@ -19,7 +15,6 @@ size = Vector2(40, 920)
 script = ExtResource("1_arena")
 
 [node name="Floor" type="Sprite2D" parent="."]
-material = SubResource("ShaderMaterial_grid")
 self_modulate = Color(0.072, 0.145, 0.173, 1)
 scale = Vector2(36.666667, 19.166667)
 texture = ExtResource("2_square")
