@@ -5,14 +5,16 @@ const FragmentSpawner = preload("res://fragment_spawner.gd")
 const Player = preload("res://player.gd")
 const HUD = preload("res://hud.gd")
 
-enum State { READY, PLAYING, PAUSED, WON, LOST }
+enum State { READY, PLAYING, ESCAPING, PAUSED, WON, LOST }
 
 var state := State.READY
+var _paused_state := State.PLAYING
 
 @onready var arena: Arena = $Arena
 @onready var spawner: FragmentSpawner = arena.fragment_spawner
 @onready var player: Player = $Player
 @onready var round_timer: Timer = $RoundTimer
+@onready var escape_timer: Timer = $EscapeTimer
 @onready var hud: HUD = $Interface/HUD
 
 
@@ -21,13 +23,20 @@ func _ready() -> void:
 	spawner.player_hit.connect(_on_fragment_hit)
 	hud.configure(round_timer.wait_time, player.max_health)
 	hud.update_time(round_timer.wait_time)
-	hud.show_overlay("坠落区", "红圈扩满时碎片落地，撑过 %s 秒即可通关。" % round_timer.wait_time, "开始游戏")
+	hud.show_overlay("坠落区", "躲避碎片 %s 秒后，在 %s 秒内抵达顶部安全区。" % [round_timer.wait_time, escape_timer.wait_time], "开始游戏")
 	player.reset(arena.player_spawn.global_position)
 
 
 func _process(_delta: float) -> void:
 	if state == State.PLAYING:
 		hud.update_time(round_timer.time_left)
+	elif state == State.ESCAPING:
+		hud.update_time(escape_timer.time_left)
+
+
+func _physics_process(_delta: float) -> void:
+	if state == State.ESCAPING:
+		_try_escape()
 
 
 func _on_action_requested() -> void:
@@ -39,6 +48,9 @@ func _on_action_requested() -> void:
 
 
 func _start_round() -> void:
+	escape_timer.stop()
+	arena.safe_zone.hide()
+	hud.set_phase(round_timer.wait_time, false)
 	spawner.clear()
 	player.reset(arena.player_spawn.global_position)
 	state = State.PLAYING
@@ -51,37 +63,67 @@ func _start_round() -> void:
 
 func _on_pause_requested() -> void:
 	match state:
-		State.PLAYING:
+		State.PLAYING, State.ESCAPING:
+			_paused_state = state
 			state = State.PAUSED
 			get_tree().paused = true
 			hud.show_overlay("已暂停", "继续后，倒计时和碎片预警将恢复。", "继续游戏", &"secondary")
 		State.PAUSED:
 			get_tree().paused = false
-			state = State.PLAYING
+			state = _paused_state
 			hud.hide_overlay()
 
 
 func _on_drop_due() -> void:
-	spawner.spawn(arena.play_bounds(), player.global_position, player.facing, round_timer.time_left)
+	if state == State.PLAYING or state == State.ESCAPING:
+		var time_left := escape_timer.time_left
+		if state == State.PLAYING:
+			time_left = round_timer.time_left + escape_timer.wait_time
+		spawner.spawn(arena.play_bounds(), player.global_position, player.facing, time_left)
 
 
 func _on_fragment_hit(body: Node2D) -> void:
-	if state == State.PLAYING and body == player:
+	if (state == State.PLAYING or state == State.ESCAPING) and body == player:
 		player.take_damage()
 
 
 func _on_health_changed(lives: int) -> void:
 	hud.update_health(lives)
-	if state != State.PLAYING or lives > 0:
+	if lives > 0 or (state != State.PLAYING and state != State.ESCAPING):
 		return
-	var survived := round_timer.wait_time - round_timer.time_left
-	_finish_round(State.LOST, round_timer.time_left)
-	hud.show_overlay("挑战失败", "已存活 %.1f / %s 秒" % [survived, round_timer.wait_time], "再试一次", &"error")
+	var time_left := round_timer.time_left if state == State.PLAYING else escape_timer.time_left
+	var survived := round_timer.wait_time - time_left
+	if state == State.ESCAPING:
+		survived += escape_timer.wait_time
+	_finish_round(State.LOST, time_left)
+	hud.show_overlay("挑战失败", "已存活 %.1f 秒，生命耗尽。" % survived, "再试一次", &"error")
 
 
 func _on_round_timeout() -> void:
-	_finish_round(State.WON, 0.0)
-	hud.show_overlay("成功通关", "撑过了 %s 秒，剩余 %d 点生命。" % [round_timer.wait_time, player.health], "再玩一次", &"tertiary")
+	if state != State.PLAYING:
+		return
+	state = State.ESCAPING
+	arena.safe_zone.show()
+	escape_timer.start()
+	hud.set_phase(escape_timer.wait_time, true)
+	hud.update_time(escape_timer.time_left)
+	_try_escape()
+
+
+func _try_escape() -> bool:
+	if not arena.safe_zone_bounds().has_point(player.global_position):
+		return false
+	_finish_round(State.WON, escape_timer.time_left)
+	hud.show_overlay("成功通关", "成功抵达安全区，剩余 %d 点生命。" % player.health, "再玩一次", &"tertiary")
+	return true
+
+
+func _on_escape_timeout() -> void:
+	if state != State.ESCAPING or _try_escape():
+		return
+	arena.safe_zone.hide()
+	_finish_round(State.LOST, 0.0)
+	hud.show_overlay("挑战失败", "未能在 %s 秒内抵达安全区。" % escape_timer.wait_time, "再试一次", &"error")
 
 
 func _finish_round(result: State, time_left: float) -> void:
@@ -89,4 +131,5 @@ func _finish_round(result: State, time_left: float) -> void:
 	player.set_active(false)
 	spawner.stop()
 	round_timer.stop()
+	escape_timer.stop()
 	hud.update_time(time_left)

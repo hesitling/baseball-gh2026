@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://arena.gd" id="1_arena"]
 [ext_resource type="Texture2D" path="res://art/square.tres" id="2_square"]
@@ -11,6 +11,14 @@ size = Vector2(1840, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
 size = Vector2(40, 920)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_safe_zone"]
+bg_color = Color(0.12, 0.75, 0.45, 0.28)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 1, 0.65, 1)
+
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
 
@@ -19,6 +27,28 @@ self_modulate = Color(0.072, 0.145, 0.173, 1)
 scale = Vector2(36.666667, 19.166667)
 texture = ExtResource("2_square")
 centered = false
+
+[node name="SafeZone" type="Panel" parent="."]
+visible = false
+offset_left = 748.0
+offset_right = 1012.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_safe_zone")
+
+[node name="Label" type="Label" parent="SafeZone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6, 1, 0.78, 1)
+theme_override_font_sizes/font_size = 28
+text = "安全区\n抵达即通关"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Walls" type="StaticBody2D" parent="."]
 collision_layer = 1

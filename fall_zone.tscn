@@ -14,6 +14,12 @@ process_callback = 0
 wait_time = 40.0
 one_shot = true
 
+[node name="EscapeTimer" type="Timer" parent="."]
+process_physics_priority = 10
+process_callback = 0
+wait_time = 20.0
+one_shot = true
+
 [node name="Arena" parent="." instance=ExtResource("2_arena")]
 position = Vector2(40, 110)
 
@@ -25,6 +31,7 @@ position = Vector2(920, 570)
 [node name="HUD" parent="Interface" instance=ExtResource("4_hud")]
 
 [connection signal="timeout" from="RoundTimer" to="." method="_on_round_timeout"]
+[connection signal="timeout" from="EscapeTimer" to="." method="_on_escape_timeout"]
 [connection signal="health_changed" from="Player" to="." method="_on_health_changed"]
 [connection signal="action_requested" from="Interface/HUD" to="." method="_on_action_requested"]
 [connection signal="pause_requested" from="Interface/HUD" to="." method="_on_pause_requested"]

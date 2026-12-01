@@ -23,13 +23,14 @@ func _run() -> void:
 		"player": _test_player,
 		"fragment": _test_fragment,
 		"round": _test_round,
+		"escape": _test_escape,
 	}
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		args = PackedStringArray(suites.keys())
 	for name in args:
 		if not suites.has(name):
-			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, or round." % name)
+			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, round, or escape." % name)
 			quit(2)
 			return
 
@@ -37,7 +38,7 @@ func _run() -> void:
 	physics_frame.connect(_check_deadline)
 	for name in args:
 		_suite = name
-		_deadline = Engine.get_physics_frames() + 3600
+		_deadline = Engine.get_physics_frames() + 7200
 		var suite: Callable = suites[name]
 		var previous_failures := _failures
 		var previous_checks := _checks
@@ -222,10 +223,95 @@ func _test_round() -> void:
 	await _ticks(2340)
 	_expect(game.state == Game.State.PLAYING and player.health == 3, "Round must still be active at 39 s")
 	await _ticks(61)
-	_expect(game.state == Game.State.WON and hud.time_label.text == "00.00" and hud.overlay_title.text == "成功通关",
-		"Surviving 40 s must show the win screen")
+	_expect(game.state == Game.State.ESCAPING and game.arena.safe_zone.visible and not hud.overlay.visible,
+		"Surviving 40 s must reveal the safe zone without ending the round")
+	_expect(hud.time_bar.max_value == 20.0 and game.escape_timer.time_left > 19.9,
+		"Escape phase must start a fresh 20 s countdown")
+	_expect(not spawner.spawn_timer.is_stopped(), "Fragments must keep spawning during escape")
+	await _ticks(1140)
+	_expect(game.state == Game.State.ESCAPING, "Player must still have a chance to escape at 19 s")
+	await _ticks(61)
+	_expect(game.state == Game.State.LOST and hud.time_label.text == "00.00" and not game.arena.safe_zone.visible,
+		"Missing the safe zone for 20 s must fail the round and hide the zone")
+	_expect(player.health == 3 and hud.overlay_description.text.contains("安全区"),
+		"Escape timeout must fail even at full health and explain the reason")
 	hud.action_button.pressed.emit()
-	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible, "Replay must start a fresh round")
+	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible and not game.arena.safe_zone.visible,
+		"Retry after escape timeout must hide the zone and start a fresh survival phase")
+	_expect(game.escape_timer.is_stopped() and hud.time_bar.max_value == 40.0,
+		"Retry must stop the escape timer and restore the 40 s HUD")
+	game.queue_free()
+	await process_frame
+
+
+func _test_escape() -> void:
+	var game := GameScene.instantiate() as Game
+	root.add_child(game)
+	var player := game.player
+	var hud := game.hud
+	var spawner := game.spawner
+	var zone := game.arena.safe_zone_bounds()
+	var field := game.arena.play_bounds()
+	_expect(zone.size.is_equal_approx(field.size * 0.15), "Safe zone width and height must each be 15% of the arena")
+	_expect(is_equal_approx(zone.get_center().x, field.get_center().x) and zone.position.y == field.position.y,
+		"Safe zone must sit at the top center of the playable area")
+	_expect(not game.arena.safe_zone.visible, "Safe zone must be hidden before the escape phase")
+	hud.action_button.pressed.emit()
+	player.position = zone.get_center()
+	await _ticks(2)
+	_expect(game.state == Game.State.PLAYING, "Entering the future zone before 40 s must not win")
+	player.reset(game.arena.player_spawn.global_position)
+	# Other cases use the real 40 s timer; accelerate only setup for escape-specific checks.
+	var pending_fragment := _add_fragment(spawner.fragments, Vector2(200, 200))
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	_expect(pending_fragment.warning_visual.visible and not pending_fragment.warning_timer.is_stopped(),
+		"Existing fragment warnings must continue across the survival-to-escape transition")
+	await _ticks(34)
+	_expect(spawner.fragments.get_child_count() > 0, "Escape must actually generate fragment warnings")
+	var fragment := spawner.fragments.get_child(0) as Fragment
+	var pause_warning := fragment.warning_timer.time_left
+	var pause_time := game.escape_timer.time_left
+	hud.pause_button.pressed.emit()
+	await _ticks(30)
+	_expect(game.state == Game.State.PAUSED and game.escape_timer.time_left == pause_time,
+		"Pause must freeze the escape countdown")
+	_expect(fragment.warning_timer.time_left == pause_warning, "Pause during escape must freeze fragment warnings")
+	hud.action_button.pressed.emit()
+	_expect(game.state == Game.State.ESCAPING and not paused, "Resume must restore the escape phase, not survival")
+	spawner.stop()
+	spawner.clear()
+	fragment = _add_fragment(spawner.fragments, player.global_position)
+	fragment.hit.connect(spawner.player_hit.emit)
+	await _ticks(54)
+	_expect(player.health == 2 and hud.damage_flash.color.a > 0.4,
+		"Fragment impacts during escape must still deal damage and flash red")
+	player.position = Vector2(zone.position.x - 1.0, zone.get_center().y)
+	await _ticks(2)
+	_expect(game.state == Game.State.ESCAPING, "Standing outside the safe zone must not win")
+	player.position = game.arena.player_spawn.global_position
+	spawner.start()
+	Input.action_press(&"move_up")
+	await _ticks(55)
+	Input.action_release(&"move_up")
+	_expect(game.state == Game.State.WON and zone.has_point(player.global_position),
+		"Moving into the safe zone before the deadline must immediately win")
+	_expect(hud.overlay_title.text == "成功通关" and game.escape_timer.is_stopped() and spawner.spawn_timer.is_stopped(),
+		"Successful escape must stop both the countdown and spawning")
+	hud.action_button.pressed.emit()
+	_expect(not game.arena.safe_zone.visible and game.state == Game.State.PLAYING,
+		"Replay after successful escape must reset the safe zone")
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	for index in range(3):
+		spawner.player_hit.emit(player)
+	_expect(game.state == Game.State.LOST and player.health == 0 and game.escape_timer.is_stopped(),
+		"Lethal fragment damage during escape must fail the round")
+	hud.action_button.pressed.emit()
+	player.position = zone.get_center()
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	_expect(game.state == Game.State.WON, "Already standing in the zone when it appears must count as arrival")
 	game.queue_free()
 	await process_frame
 

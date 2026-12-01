@@ -45,7 +45,7 @@ offset_right = 274.0
 offset_bottom = 35.0
 theme_type_variation = &"SecondaryLabel"
 theme_override_font_sizes/font_size = 16
-text = "剩余时间"
+text = "生存倒计时"
 horizontal_alignment = 1
 
 [node name="TimeLabel" type="Label" parent="."]
@@ -73,6 +73,21 @@ max_value = 40.0
 step = 0.0
 value = 40.0
 show_percentage = false
+
+[node name="ObjectiveLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -440.0
+offset_top = 32.0
+offset_right = 440.0
+offset_bottom = 80.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "躲避碎片，等待安全区出现"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HealthCaption" type="Label" parent="."]
 layout_mode = 0
@@ -192,12 +207,13 @@ layout_mode = 0
 offset_left = 35.0
 offset_top = 168.0
 offset_right = 605.0
-offset_bottom = 212.0
+offset_bottom = 240.0
 theme_type_variation = &"SecondaryLabel"
 theme_override_font_sizes/font_size = 23
-text = "红圈扩满时碎片落地，撑过 40 秒即可通关。"
+text = "躲避碎片 40 秒后，在 20 秒内抵达顶部安全区。"
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="ActionButton" type="Button" parent="RoundOverlay/Card"]
 unique_name_in_owner = true

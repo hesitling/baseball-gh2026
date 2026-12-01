@@ -9,6 +9,8 @@ var _displayed_health := 0
 var _damage_flash_tween: Tween
 
 @onready var damage_flash: ColorRect = $DamageFlash
+@onready var time_caption: Label = $TimeCaption
+@onready var objective_label: Label = $ObjectiveLabel
 @onready var time_label: Label = %TimeLabel
 @onready var time_bar: ProgressBar = %TimeBar
 @onready var health_display: HBoxContainer = %HealthDisplay
@@ -29,6 +31,12 @@ func configure(duration: float, lives: int) -> void:
 		pip.queue_free()
 	for index in range(lives):
 		health_display.add_child(health_pip_scene.instantiate())
+
+
+func set_phase(duration: float, escaping: bool) -> void:
+	time_bar.max_value = duration
+	time_caption.text = "撤离倒计时" if escaping else "生存倒计时"
+	objective_label.text = "前往顶部安全区 · 躲避碎片！" if escaping else "躲避碎片，等待安全区出现"
 
 
 func update_time(seconds: float) -> void:
