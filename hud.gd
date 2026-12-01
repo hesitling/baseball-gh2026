@@ -5,6 +5,10 @@ signal pause_requested
 
 @export var health_pip_scene: PackedScene
 
+var _displayed_health := 0
+var _damage_flash_tween: Tween
+
+@onready var damage_flash: ColorRect = $DamageFlash
 @onready var time_label: Label = %TimeLabel
 @onready var time_bar: ProgressBar = %TimeBar
 @onready var health_display: HBoxContainer = %HealthDisplay
@@ -17,6 +21,8 @@ signal pause_requested
 
 
 func configure(duration: float, lives: int) -> void:
+	_displayed_health = lives
+	_reset_damage_flash()
 	time_bar.max_value = duration
 	for pip in health_display.get_children():
 		health_display.remove_child(pip)
@@ -32,9 +38,29 @@ func update_time(seconds: float) -> void:
 
 
 func update_health(lives: int) -> void:
+	if lives < _displayed_health:
+		_play_damage_flash()
+	elif lives > _displayed_health:
+		_reset_damage_flash()
+	_displayed_health = lives
 	for index in range(health_display.get_child_count()):
 		var pip: Control = health_display.get_child(index)
 		pip.modulate.a = 1.0 if index < lives else 0.26
+
+
+func _play_damage_flash() -> void:
+	_reset_damage_flash()
+	damage_flash.color.a = 0.5
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.5)
+
+
+func _reset_damage_flash() -> void:
+	if _damage_flash_tween:
+		_damage_flash_tween.kill()
+		_damage_flash_tween = null
+	damage_flash.color.a = 0.0
 
 
 func show_overlay(title: String, description: String, action: String, accent: StringName = &"primary") -> void:

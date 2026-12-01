@@ -160,6 +160,8 @@ func _test_round() -> void:
 	_expect(bounds.size == Vector2(1760, 920), "Arena must be 1760 × 920 px")
 	_expect(timer.wait_time == 40.0 and spawner.spawn_timer.wait_time == 0.5, "Round and spawn timers must be 40 s and 0.5 s")
 	_expect(hud.health_display.get_child_count() == 3, "HUD must display three lives")
+	_expect(hud.damage_flash.color == Color(1, 0, 0, 0), "Damage flash must start transparent red")
+	_expect(hud.damage_flash.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Damage flash must not block input")
 
 	hud.action_button.pressed.emit()
 	await _ticks(34)
@@ -180,6 +182,22 @@ func _test_round() -> void:
 	_expect(fragments.get_child_count() == 2, "The next warning must follow at the same interval")
 
 	spawner.stop()
+	_expect(hud.damage_flash.size == hud.get_viewport_rect().size, "Damage flash must cover the entire viewport")
+	player.take_damage()
+	_expect(hud.damage_flash.color.a == 0.5, "Damage must immediately flash at 50% opacity")
+	await _ticks(15)
+	_expect(absf(hud.damage_flash.color.a - 0.25) < 0.04, "Damage flash must fade linearly over 0.5 s")
+	var paused_alpha := hud.damage_flash.color.a
+	hud.pause_button.pressed.emit()
+	await _ticks(15)
+	_expect(hud.damage_flash.color.a == paused_alpha, "Pause must freeze the damage flash")
+	hud.action_button.pressed.emit()
+	player.take_damage()
+	_expect(hud.damage_flash.color.a == 0.5, "Repeated damage must restart the flash at 50% opacity")
+	await _ticks(31)
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Damage flash must be transparent after 0.5 s")
+	player.reset(player.global_position)
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Restoring health must not trigger a damage flash")
 	Input.action_press(&"move_right")
 	await _ticks(155)
 	Input.action_release(&"move_right")
@@ -190,6 +208,7 @@ func _test_round() -> void:
 		fragment.hit.connect(spawner.player_hit.emit)
 		await _ticks(54)
 		_expect(player.health == expected_health, "Impact must reduce health to %d" % expected_health)
+		_expect(hud.damage_flash.color.a > 0.4, "Fragment impacts, including lethal damage, must trigger the flash")
 		var spent_pip: Control = hud.health_display.get_child(expected_health)
 		_expect(spent_pip.modulate.a < 0.5, "HUD must dim the spent health pip")
 	_expect(game.state == Game.State.LOST and hud.overlay_title.text == "挑战失败", "Third impact must end the round")
@@ -197,6 +216,7 @@ func _test_round() -> void:
 	hud.action_button.pressed.emit()
 	_expect(player.health == 3 and fragments.get_child_count() == 0 and player.position == game.arena.player_spawn.global_position,
 		"Retry must reset the player and remove old fragments")
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Retry must clear any remaining damage flash")
 	# Keep the real spawn and warning timers running while making this round deterministic.
 	fragments.child_entered_tree.connect(func(fragment: Fragment) -> void: fragment.position = Vector2(200, 200))
 	await _ticks(2340)
