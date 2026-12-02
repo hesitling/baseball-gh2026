@@ -106,6 +106,10 @@ func _advance_game(delta: float) -> void:
 			_finish(Result.CAUGHT)
 			return
 		var step := minf(remaining, teacher.remaining_seconds)
+		# 运行中计时被改为非正数时，先切换到有效状态，避免零步长循环。
+		if step <= 0.0:
+			teacher.change_state()
+			continue
 		if action == Action.WRITE:
 			var needed := TARGET_SECONDS - written_seconds
 			if needed <= step:
