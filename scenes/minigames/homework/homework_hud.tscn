@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://minigames/homework/homework_hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/minigames/homework/homework_hud.gd" id="5_hud"]
 
 [sub_resource type="SystemFont" id="Font"]
 font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans CN", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei", "sans-serif")

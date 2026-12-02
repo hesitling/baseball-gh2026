@@ -17,7 +17,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
-	var game = load("res://minigames/homework/homework.tscn").instantiate()
+	var game = load("res://scenes/minigames/homework/homework.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	var teacher = game.teacher

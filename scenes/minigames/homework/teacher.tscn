@@ -1,8 +1,8 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://minigames/homework/teacher.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/minigames/homework/teacher.gd" id="2"]
 
-[ext_resource type="Texture2D" path="res://minigames/homework/homework_art.svg" id="3_art"]
+[ext_resource type="Texture2D" path="res://art/minigames/homework/homework_art.svg" id="3_art"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.14902, 0.24314, 0.26275, 1)
