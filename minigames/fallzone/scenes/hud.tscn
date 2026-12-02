@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c3r8xfobif2f7"]
 
-[ext_resource type="Script" uid="uid://baxx7s8w6wnr4" path="res://scripts/hud.gd" id="1_hud"]
-[ext_resource type="PackedScene" path="res://scenes/health_pip.tscn" id="2_pip"]
-[ext_resource type="Theme" path="res://art/hud_material_dark.tres" id="3_theme"]
+[ext_resource type="Script" uid="uid://baxx7s8w6wnr4" path="res://minigames/fallzone/scripts/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://minigames/fallzone/scenes/health_pip.tscn" id="2_pip"]
+[ext_resource type="Theme" uid="uid://catqaor4mo3v6" path="res://minigames/fallzone/art/hud_material_dark.tres" id="3_theme"]
 
 [sub_resource type="SystemFont" id="SystemFont_mono"]
 font_names = PackedStringArray("IBM Plex Mono", "DejaVu Sans Mono", "Consolas", "Menlo")

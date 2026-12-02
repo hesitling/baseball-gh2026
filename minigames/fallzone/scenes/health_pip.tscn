@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Theme" path="res://art/hud_material_dark.tres" id="1_theme"]
+[ext_resource type="Theme" uid="uid://catqaor4mo3v6" path="res://minigames/fallzone/art/hud_material_dark.tres" id="1_theme"]
 
 [node name="HealthPip" type="PanelContainer"]
 custom_minimum_size = Vector2(38, 34)

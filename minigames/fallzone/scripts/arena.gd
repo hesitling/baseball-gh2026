@@ -1,8 +1,8 @@
 extends Node2D
 
-const Config = preload("res://scripts/game_config.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 var field_size: Vector2:
 	get:
