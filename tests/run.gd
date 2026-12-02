@@ -1,11 +1,13 @@
 extends SceneTree
 
-const PlayerScene := preload("res://player.tscn")
-const FragmentScene := preload("res://fragment.tscn")
-const GameScene := preload("res://fall_zone.tscn")
-const Player = preload("res://player.gd")
-const Fragment = preload("res://fragment.gd")
-const Game = preload("res://fall_zone.gd")
+const PlayerScene := preload("res://scenes/player.tscn")
+const FragmentScene := preload("res://scenes/fragment.tscn")
+const GameScene := preload("res://scenes/fall_zone.tscn")
+const Player = preload("res://scripts/player.gd")
+const Fragment = preload("res://scripts/fragment.gd")
+const Game = preload("res://scripts/fall_zone.gd")
+const Config = preload("res://scripts/game_config.gd")
+const DefaultConfig = preload("res://resources/game_config.tres")
 const PHYSICS_FPS := 60
 
 var _suite := ""
@@ -23,13 +25,15 @@ func _run() -> void:
 		"player": _test_player,
 		"fragment": _test_fragment,
 		"round": _test_round,
+		"escape": _test_escape,
+		"config": _test_config,
 	}
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		args = PackedStringArray(suites.keys())
 	for name in args:
 		if not suites.has(name):
-			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, or round." % name)
+			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, round, escape, or config." % name)
 			quit(2)
 			return
 
@@ -37,7 +41,7 @@ func _run() -> void:
 	physics_frame.connect(_check_deadline)
 	for name in args:
 		_suite = name
-		_deadline = Engine.get_physics_frames() + 3600
+		_deadline = Engine.get_physics_frames() + 7200
 		var suite: Callable = suites[name]
 		var previous_failures := _failures
 		var previous_checks := _checks
@@ -66,6 +70,104 @@ func _expect(condition: bool, message: String) -> void:
 func _ticks(count: int) -> void:
 	for index in range(count):
 		await physics_frame
+
+
+func _test_config() -> void:
+	var config := DefaultConfig.duplicate() as Config
+	config.survival_duration = 0.25
+	config.escape_duration = 0.35
+	config.arena_position = Vector2(100, 150)
+	config.arena_size = Vector2(1200, 700)
+	config.wall_thickness = 24.0
+	config.safe_zone_size_ratio = Vector2(0.2, 0.25)
+	config.player_speed = 300.0
+	config.player_max_health = 5
+	config.player_size = Vector2(32, 32)
+	config.spawn_interval = 0.1
+	config.warning_duration = 0.2
+	config.impact_radius = 40.0
+	config.random_target_chance = 0.0
+	config.forward_target_chance = 1.0
+	config.forward_angle_spread = 0.0
+	config.forward_distance_min = 100.0
+	config.forward_distance_max = 100.0
+	config.damage_flash_duration = 0.2
+	config.damage_flash_opacity = 0.7
+	config.spent_health_opacity = 0.1
+	config.time_warning_threshold = 0.1
+	var game := GameScene.instantiate() as Game
+	game.config = config
+	root.add_child(game)
+	var arena := game.arena
+	var player := game.player
+	var hud := game.hud
+	var spawner := game.spawner
+	_expect(arena.config == config and player.config == config and hud.config == config and spawner.config == config,
+		"Root config must be shared by all modules before their ready callbacks")
+	_expect(game.round_timer.wait_time == 0.25 and game.escape_timer.wait_time == 0.35,
+		"Both phase timers must use the Resource")
+	_expect(arena.play_bounds() == Rect2(config.arena_position, config.arena_size),
+		"Arena bounds must use the Resource")
+	_expect(arena.player_spawn.position == config.arena_size * 0.5,
+		"Player spawn must follow the configured arena center")
+	var floor_sprite: Sprite2D = arena.get_node("Floor")
+	_expect((floor_sprite.texture.get_size() * floor_sprite.scale).is_equal_approx(config.arena_size),
+		"Floor rendering must follow the configured arena size")
+	var east_wall: CollisionShape2D = arena.get_node("Walls/East")
+	_expect(east_wall.position == Vector2(1212, 350) and east_wall.shape.size == Vector2(24, 700),
+		"Wall collision positions and shapes must follow arena size and thickness")
+	_expect(arena.safe_zone_bounds().size.is_equal_approx(Vector2(240, 175)),
+		"Safe zone must use the configured width and height ratios")
+	_expect(player.health == 5 and player.speed == 300.0 and hud.health_display.get_child_count() == 5,
+		"Player properties and HUD lives must use the Resource")
+	_expect(player.get_node("CollisionShape2D").shape.size == Vector2(32, 32),
+		"Player collision size must use the Resource")
+	_expect(spawner.spawn_timer.wait_time == 0.1, "Spawn interval must use the Resource")
+	var shade: ColorRect = hud.get_node("RoundOverlay/Shade")
+	_expect(shade.get_rect() == Rect2(config.arena_position, config.arena_size),
+		"Round shade must follow the configured playable area")
+	hud.update_time(0.15)
+	_expect(hud.time_label.theme_type_variation == &"", "Time warning must honor the configured threshold")
+	hud.update_time(0.05)
+	_expect(hud.time_label.theme_type_variation == &"WarningLabel", "Configured time warning must activate")
+	spawner.spawn(arena.play_bounds(), player.global_position, Vector2.RIGHT, 1.0)
+	var fragment := spawner.fragments.get_child(0) as Fragment
+	_expect(fragment.config == config and fragment.warning_timer.wait_time == 0.2,
+		"Spawned fragments must inherit the Resource and warning duration")
+	_expect(fragment.impact_shape.shape.radius == 40.0, "Impact collision must use the configured radius")
+	_expect(fragment.global_position.is_equal_approx(player.global_position + Vector2(100, 0)),
+		"Target selection must use configured probabilities, angle, and distances")
+	var default_game := GameScene.instantiate() as Game
+	root.add_child(default_game)
+	_expect(default_game.player.get_node("CollisionShape2D").shape.size == DefaultConfig.player_size,
+		"Custom collision shapes must not mutate another scene instance")
+	_expect(default_game.round_timer.wait_time == 40.0 and DefaultConfig.player_max_health == 3,
+		"Custom config must not mutate the default Resource")
+	default_game.queue_free()
+	await process_frame
+	hud.action_button.pressed.emit()
+	spawner.stop()
+	await physics_frame
+	var start := player.position
+	Input.action_press(&"move_right")
+	await _ticks(6)
+	Input.action_release(&"move_right")
+	_expect(absf(player.position.x - start.x - 30.0) < 0.01, "Movement must use configured speed")
+	player.take_damage()
+	_expect(is_equal_approx(hud.damage_flash.color.a, 0.7), "Damage flash must use configured opacity")
+	var spent_pip: Control = hud.health_display.get_child(4)
+	_expect(is_equal_approx(spent_pip.modulate.a, 0.1), "Spent health pip must use configured opacity")
+	await _ticks(7)
+	_expect(hud.damage_flash.color.a > 0.2 and hud.damage_flash.color.a < 0.4,
+		"Damage flash must use configured fade duration")
+	await _ticks(5)
+	_expect(game.state == Game.State.ESCAPING and hud.time_bar.max_value == 0.35,
+		"Configured survival duration must trigger escape with the configured HUD duration")
+	await _ticks(22)
+	_expect(game.state == Game.State.LOST and is_zero_approx(hud.damage_flash.color.a),
+		"Configured escape duration must trigger timeout failure")
+	game.queue_free()
+	await process_frame
 
 
 func _test_player() -> void:
@@ -160,6 +262,8 @@ func _test_round() -> void:
 	_expect(bounds.size == Vector2(1760, 920), "Arena must be 1760 × 920 px")
 	_expect(timer.wait_time == 40.0 and spawner.spawn_timer.wait_time == 0.5, "Round and spawn timers must be 40 s and 0.5 s")
 	_expect(hud.health_display.get_child_count() == 3, "HUD must display three lives")
+	_expect(hud.damage_flash.color == Color(1, 0, 0, 0), "Damage flash must start transparent red")
+	_expect(hud.damage_flash.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Damage flash must not block input")
 
 	hud.action_button.pressed.emit()
 	await _ticks(34)
@@ -180,6 +284,22 @@ func _test_round() -> void:
 	_expect(fragments.get_child_count() == 2, "The next warning must follow at the same interval")
 
 	spawner.stop()
+	_expect(hud.damage_flash.size == hud.get_viewport_rect().size, "Damage flash must cover the entire viewport")
+	player.take_damage()
+	_expect(hud.damage_flash.color.a == 0.5, "Damage must immediately flash at 50% opacity")
+	await _ticks(15)
+	_expect(absf(hud.damage_flash.color.a - 0.25) < 0.04, "Damage flash must fade linearly over 0.5 s")
+	var paused_alpha := hud.damage_flash.color.a
+	hud.pause_button.pressed.emit()
+	await _ticks(15)
+	_expect(hud.damage_flash.color.a == paused_alpha, "Pause must freeze the damage flash")
+	hud.action_button.pressed.emit()
+	player.take_damage()
+	_expect(hud.damage_flash.color.a == 0.5, "Repeated damage must restart the flash at 50% opacity")
+	await _ticks(31)
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Damage flash must be transparent after 0.5 s")
+	player.reset(player.global_position)
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Restoring health must not trigger a damage flash")
 	Input.action_press(&"move_right")
 	await _ticks(155)
 	Input.action_release(&"move_right")
@@ -190,6 +310,7 @@ func _test_round() -> void:
 		fragment.hit.connect(spawner.player_hit.emit)
 		await _ticks(54)
 		_expect(player.health == expected_health, "Impact must reduce health to %d" % expected_health)
+		_expect(hud.damage_flash.color.a > 0.4, "Fragment impacts, including lethal damage, must trigger the flash")
 		var spent_pip: Control = hud.health_display.get_child(expected_health)
 		_expect(spent_pip.modulate.a < 0.5, "HUD must dim the spent health pip")
 	_expect(game.state == Game.State.LOST and hud.overlay_title.text == "挑战失败", "Third impact must end the round")
@@ -197,15 +318,101 @@ func _test_round() -> void:
 	hud.action_button.pressed.emit()
 	_expect(player.health == 3 and fragments.get_child_count() == 0 and player.position == game.arena.player_spawn.global_position,
 		"Retry must reset the player and remove old fragments")
+	_expect(is_zero_approx(hud.damage_flash.color.a), "Retry must clear any remaining damage flash")
 	# Keep the real spawn and warning timers running while making this round deterministic.
 	fragments.child_entered_tree.connect(func(fragment: Fragment) -> void: fragment.position = Vector2(200, 200))
 	await _ticks(2340)
 	_expect(game.state == Game.State.PLAYING and player.health == 3, "Round must still be active at 39 s")
 	await _ticks(61)
-	_expect(game.state == Game.State.WON and hud.time_label.text == "00.00" and hud.overlay_title.text == "成功通关",
-		"Surviving 40 s must show the win screen")
+	_expect(game.state == Game.State.ESCAPING and game.arena.safe_zone.visible and not hud.overlay.visible,
+		"Surviving 40 s must reveal the safe zone without ending the round")
+	_expect(hud.time_bar.max_value == 20.0 and game.escape_timer.time_left > 19.9,
+		"Escape phase must start a fresh 20 s countdown")
+	_expect(not spawner.spawn_timer.is_stopped(), "Fragments must keep spawning during escape")
+	await _ticks(1140)
+	_expect(game.state == Game.State.ESCAPING, "Player must still have a chance to escape at 19 s")
+	await _ticks(61)
+	_expect(game.state == Game.State.LOST and hud.time_label.text == "00.00" and not game.arena.safe_zone.visible,
+		"Missing the safe zone for 20 s must fail the round and hide the zone")
+	_expect(player.health == 3 and hud.overlay_description.text.contains("安全区"),
+		"Escape timeout must fail even at full health and explain the reason")
 	hud.action_button.pressed.emit()
-	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible, "Replay must start a fresh round")
+	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible and not game.arena.safe_zone.visible,
+		"Retry after escape timeout must hide the zone and start a fresh survival phase")
+	_expect(game.escape_timer.is_stopped() and hud.time_bar.max_value == 40.0,
+		"Retry must stop the escape timer and restore the 40 s HUD")
+	game.queue_free()
+	await process_frame
+
+
+func _test_escape() -> void:
+	var game := GameScene.instantiate() as Game
+	root.add_child(game)
+	var player := game.player
+	var hud := game.hud
+	var spawner := game.spawner
+	var zone := game.arena.safe_zone_bounds()
+	var field := game.arena.play_bounds()
+	_expect(zone.size.is_equal_approx(field.size * 0.15), "Safe zone width and height must each be 15% of the arena")
+	_expect(is_equal_approx(zone.get_center().x, field.get_center().x) and zone.position.y == field.position.y,
+		"Safe zone must sit at the top center of the playable area")
+	_expect(not game.arena.safe_zone.visible, "Safe zone must be hidden before the escape phase")
+	hud.action_button.pressed.emit()
+	player.position = zone.get_center()
+	await _ticks(2)
+	_expect(game.state == Game.State.PLAYING, "Entering the future zone before 40 s must not win")
+	player.reset(game.arena.player_spawn.global_position)
+	# Other cases use the real 40 s timer; accelerate only setup for escape-specific checks.
+	var pending_fragment := _add_fragment(spawner.fragments, Vector2(200, 200))
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	_expect(pending_fragment.warning_visual.visible and not pending_fragment.warning_timer.is_stopped(),
+		"Existing fragment warnings must continue across the survival-to-escape transition")
+	await _ticks(34)
+	_expect(spawner.fragments.get_child_count() > 0, "Escape must actually generate fragment warnings")
+	var fragment := spawner.fragments.get_child(0) as Fragment
+	var pause_warning := fragment.warning_timer.time_left
+	var pause_time := game.escape_timer.time_left
+	hud.pause_button.pressed.emit()
+	await _ticks(30)
+	_expect(game.state == Game.State.PAUSED and game.escape_timer.time_left == pause_time,
+		"Pause must freeze the escape countdown")
+	_expect(fragment.warning_timer.time_left == pause_warning, "Pause during escape must freeze fragment warnings")
+	hud.action_button.pressed.emit()
+	_expect(game.state == Game.State.ESCAPING and not paused, "Resume must restore the escape phase, not survival")
+	spawner.stop()
+	spawner.clear()
+	fragment = _add_fragment(spawner.fragments, player.global_position)
+	fragment.hit.connect(spawner.player_hit.emit)
+	await _ticks(54)
+	_expect(player.health == 2 and hud.damage_flash.color.a > 0.4,
+		"Fragment impacts during escape must still deal damage and flash red")
+	player.position = Vector2(zone.position.x - 1.0, zone.get_center().y)
+	await _ticks(2)
+	_expect(game.state == Game.State.ESCAPING, "Standing outside the safe zone must not win")
+	player.position = game.arena.player_spawn.global_position
+	spawner.start()
+	Input.action_press(&"move_up")
+	await _ticks(55)
+	Input.action_release(&"move_up")
+	_expect(game.state == Game.State.WON and zone.has_point(player.global_position),
+		"Moving into the safe zone before the deadline must immediately win")
+	_expect(hud.overlay_title.text == "成功通关" and game.escape_timer.is_stopped() and spawner.spawn_timer.is_stopped(),
+		"Successful escape must stop both the countdown and spawning")
+	hud.action_button.pressed.emit()
+	_expect(not game.arena.safe_zone.visible and game.state == Game.State.PLAYING,
+		"Replay after successful escape must reset the safe zone")
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	for index in range(3):
+		spawner.player_hit.emit(player)
+	_expect(game.state == Game.State.LOST and player.health == 0 and game.escape_timer.is_stopped(),
+		"Lethal fragment damage during escape must fail the round")
+	hud.action_button.pressed.emit()
+	player.position = zone.get_center()
+	game.round_timer.stop()
+	game.round_timer.timeout.emit()
+	_expect(game.state == Game.State.WON, "Already standing in the zone when it appears must count as arrival")
 	game.queue_free()
 	await process_frame
 

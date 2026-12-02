@@ -1,6 +1,10 @@
 extends Node2D
 
+const Config = preload("res://scripts/game_config.gd")
+
 signal hit(body: Node2D)
+
+@export var config: Config = preload("res://resources/game_config.tres")
 
 @onready var warning_timer: Timer = $WarningTimer
 @onready var warning_visual: Node2D = $WarningVisual
@@ -12,15 +16,18 @@ signal hit(body: Node2D)
 
 
 func warning_duration() -> float:
-	return $WarningTimer.wait_time
+	return config.warning_duration
 
 
 func impact_radius() -> float:
-	var shape: CircleShape2D = $ImpactArea/CollisionShape2D.shape
-	return shape.radius
+	return config.impact_radius
 
 
 func _ready() -> void:
+	warning_timer.wait_time = config.warning_duration
+	var shape := CircleShape2D.new()
+	shape.radius = config.impact_radius
+	impact_shape.shape = shape
 	var diameter := Vector2.ONE * impact_radius() * 2.0
 	warning_visual.scale = diameter / $WarningVisual/Limit.get_rect().size
 	$ImpactVisual/Flash.scale = diameter / $ImpactVisual/Flash.get_rect().size
