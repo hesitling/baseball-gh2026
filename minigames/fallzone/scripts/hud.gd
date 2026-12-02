@@ -1,11 +1,11 @@
 extends Control
 
-const Config = preload("res://scripts/game_config.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 signal action_requested
 signal pause_requested
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 @export var health_pip_scene: PackedScene
 
 var _displayed_health := 0

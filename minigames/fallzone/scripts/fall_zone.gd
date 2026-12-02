@@ -1,14 +1,14 @@
 extends Node2D
 
-const Arena = preload("res://scripts/arena.gd")
-const FragmentSpawner = preload("res://scripts/fragment_spawner.gd")
-const Player = preload("res://scripts/player.gd")
-const HUD = preload("res://scripts/hud.gd")
-const Config = preload("res://scripts/game_config.gd")
+const Arena = preload("res://minigames/fallzone/scripts/arena.gd")
+const FragmentSpawner = preload("res://minigames/fallzone/scripts/fragment_spawner.gd")
+const Player = preload("res://minigames/fallzone/scripts/player.gd")
+const HUD = preload("res://minigames/fallzone/scripts/hud.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 enum State { READY, PLAYING, ESCAPING, PAUSED, WON, LOST }
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 var state := State.READY
 var _paused_state := State.PLAYING

@@ -1,8 +1,8 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/fragment.gd" id="1_fragment"]
-[ext_resource type="Texture2D" path="res://art/square.tres" id="2_square"]
-[ext_resource type="Shader" path="res://art/impact_circle.gdshader" id="3_circle"]
+[ext_resource type="Script" uid="uid://djaxf7gbdfhuo" path="res://minigames/fallzone/scripts/fragment.gd" id="1_fragment"]
+[ext_resource type="Texture2D" uid="uid://dly6s61xxoc0m" path="res://minigames/fallzone/art/square.tres" id="2_square"]
+[ext_resource type="Shader" uid="uid://kekn1d6afngd" path="res://minigames/fallzone/art/impact_circle.gdshader" id="3_circle"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_impact"]
 radius = 75.0

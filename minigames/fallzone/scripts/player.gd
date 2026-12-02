@@ -1,10 +1,10 @@
 extends CharacterBody2D
 
-const Config = preload("res://scripts/game_config.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 signal health_changed(health: int)
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 var speed: float:
 	get:

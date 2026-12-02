@@ -1,12 +1,12 @@
 extends Node2D
 
-const Fragment = preload("res://scripts/fragment.gd")
-const Config = preload("res://scripts/game_config.gd")
+const Fragment = preload("res://minigames/fallzone/scripts/fragment.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 signal drop_due
 signal player_hit(body: Node2D)
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 @export var fragment_scene: PackedScene
 
 @onready var spawn_timer: Timer = $SpawnTimer

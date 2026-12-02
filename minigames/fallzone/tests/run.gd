@@ -1,13 +1,13 @@
 extends SceneTree
 
-const PlayerScene := preload("res://scenes/player.tscn")
-const FragmentScene := preload("res://scenes/fragment.tscn")
-const GameScene := preload("res://scenes/fall_zone.tscn")
-const Player = preload("res://scripts/player.gd")
-const Fragment = preload("res://scripts/fragment.gd")
-const Game = preload("res://scripts/fall_zone.gd")
-const Config = preload("res://scripts/game_config.gd")
-const DefaultConfig = preload("res://resources/game_config.tres")
+const PlayerScene := preload("res://minigames/fallzone/scenes/player.tscn")
+const FragmentScene := preload("res://minigames/fallzone/scenes/fragment.tscn")
+const GameScene := preload("res://minigames/fallzone/scenes/fall_zone.tscn")
+const Player = preload("res://minigames/fallzone/scripts/player.gd")
+const Fragment = preload("res://minigames/fallzone/scripts/fragment.gd")
+const Game = preload("res://minigames/fallzone/scripts/fall_zone.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
+const DefaultConfig = preload("res://minigames/fallzone/resources/game_config.tres")
 const PHYSICS_FPS := 60
 
 var _suite := ""

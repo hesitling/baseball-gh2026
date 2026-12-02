@@ -1,10 +1,10 @@
 extends Node2D
 
-const Config = preload("res://scripts/game_config.gd")
+const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 signal hit(body: Node2D)
 
-@export var config: Config = preload("res://resources/game_config.tres")
+@export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 @onready var warning_timer: Timer = $WarningTimer
 @onready var warning_visual: Node2D = $WarningVisual
