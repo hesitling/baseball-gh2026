@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://bvdo6teahkkbi"]
+
+[ext_resource type="Script" uid="uid://bal8po515da1n" path="res://minigames/fallzone/scripts/fall_zone.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://minigames/fallzone/scenes/arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://minigames/fallzone/scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://c3r8xfobif2f7" path="res://minigames/fallzone/scenes/hud.tscn" id="4_hud"]
+
+[node name="FallZone" type="Node2D" unique_id=58002021]
+script = ExtResource("1_game")
+
+[node name="RoundTimer" type="Timer" parent="." unique_id=403004508]
+process_physics_priority = 10
+process_callback = 0
+one_shot = true
+
+[node name="EscapeTimer" type="Timer" parent="." unique_id=192557978]
+process_physics_priority = 10
+process_callback = 0
+one_shot = true
+
+[node name="Arena" parent="." unique_id=576257344 instance=ExtResource("2_arena")]
+position = Vector2(40, 110)
+
+[node name="Player" parent="." unique_id=1029719248 instance=ExtResource("3_player")]
+position = Vector2(920, 570)
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=466317029]
+
+[node name="HUD" parent="Interface" unique_id=2024284272 instance=ExtResource("4_hud")]
+
+[connection signal="timeout" from="RoundTimer" to="." method="_on_round_timeout"]
+[connection signal="timeout" from="EscapeTimer" to="." method="_on_escape_timeout"]
+[connection signal="health_changed" from="Player" to="." method="_on_health_changed"]
+[connection signal="action_requested" from="Interface/HUD" to="." method="_on_action_requested"]
+[connection signal="pause_requested" from="Interface/HUD" to="." method="_on_pause_requested"]
