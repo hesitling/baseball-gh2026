@@ -1,14 +1,17 @@
 extends Control
 ## 只负责界面和闪屏表现；玩法状态、计时和重开权限由主控传入。
 
+const Config = preload("res://minigames/homework/scripts/homework_config.gd")
+
+@export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
+
 var target_text := ""
-var resume_flash := false
+var caught_result := false
 
 @onready var progress: ProgressBar = %WritingProgress
 @onready var progress_label: Label = %ProgressLabel
 @onready var result_overlay: Control = %ResultOverlay
 @onready var pause_overlay: Control = %PauseOverlay
-@onready var death_animation: AnimationPlayer = $DeathAnimation
 
 
 func configure(target_seconds: float) -> void:
@@ -17,8 +20,7 @@ func configure(target_seconds: float) -> void:
 
 
 func reset() -> void:
-	death_animation.stop()
-	resume_flash = false
+	caught_result = false
 	%DeathFlash.color.a = 0.0
 	result_overlay.hide()
 	%RestartHint.hide()
@@ -35,15 +37,7 @@ func update_actions(looking: bool, writing: bool) -> void:
 
 
 func set_paused(paused: bool) -> void:
-	if pause_overlay.visible == paused:
-		return
 	pause_overlay.visible = paused
-	if paused:
-		resume_flash = death_animation.is_playing()
-		death_animation.pause()
-	elif resume_flash:
-		death_animation.play()
-		resume_flash = false
 
 
 func show_result(caught: bool, written_seconds: float) -> void:
@@ -52,10 +46,13 @@ func show_result(caught: bool, written_seconds: float) -> void:
 	%ResultMessage.text = "“这位同学，把笔放下。”" if caught else "最后一笔落下，终于可以安心听课了。"
 	%ResultProgress.text = "已抄写 %.1f / %s 秒" % [written_seconds, target_text]
 	%RestartHint.text = "按 Enter 再试一次" if caught else "按 Enter 再玩一次"
-	if caught:
-		death_animation.play("caught")
+	caught_result = caught
 
 
 func update_result(ended: bool, result_age: float, can_restart: bool) -> void:
-	result_overlay.visible = ended and result_age >= 0.8
+	result_overlay.visible = ended and result_age >= config.result_delay
 	%RestartHint.visible = can_restart
+	# 与主控的结果计时共用时间轴，失焦暂停时闪屏也会停住。
+	var flash := config.death_flash_color
+	flash.a *= clampf(1.0 - result_age / config.death_flash_duration, 0.0, 1.0) if ended and caught_result else 0.0
+	%DeathFlash.color = flash

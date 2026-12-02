@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyssr3370xdst"
-path="res://.godot/imported/homework_art.svg-4c6ae5499712b1d570c8e1131a164dab.ctex"
+path="res://.godot/imported/homework_art.svg-9c52c19666540b9e8850c70198569e83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/minigames/homework/homework_art.svg"
-dest_files=["res://.godot/imported/homework_art.svg-4c6ae5499712b1d570c8e1131a164dab.ctex"]
+source_file="res://minigames/homework/art/homework_art.svg"
+dest_files=["res://.godot/imported/homework_art.svg-9c52c19666540b9e8850c70198569e83.ctex"]
 
 [params]
 

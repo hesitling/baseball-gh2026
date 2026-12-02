@@ -1,8 +1,9 @@
 extends Sprite2D
 ## 只负责抄写时的手部摆动，是否正在抄写由主控决定。
 
-@export var scribble_amplitude := Vector2(8.0, 4.0)
-@export var scribble_speed := 36.0
+const Config = preload("res://minigames/homework/scripts/homework_config.gd")
+
+@export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
 var elapsed := 0.0
 
@@ -17,5 +18,5 @@ func reset() -> void:
 
 func update_view(delta: float, writing: bool) -> void:
 	elapsed += delta
-	var movement := sin(elapsed * scribble_speed) if writing else 0.0
-	position = rest_position + scribble_amplitude * movement
+	var movement := sin(elapsed * config.scribble_speed) if writing else 0.0
+	position = rest_position + config.scribble_amplitude * movement

@@ -1,18 +1,18 @@
 [gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://scripts/minigames/homework/homework.gd" id="1"]
+[ext_resource type="Script" path="res://minigames/homework/scripts/homework.gd" id="1"]
 
-[ext_resource type="Texture2D" path="res://art/minigames/homework/homework_art.svg" id="3_art"]
+[ext_resource type="Texture2D" path="res://minigames/homework/art/homework_art.svg" id="3_art"]
 
-[ext_resource type="Script" path="res://scripts/minigames/homework/writing_ink.gd" id="4_ink"]
+[ext_resource type="Script" path="res://minigames/homework/scripts/writing_ink.gd" id="4_ink"]
 
-[ext_resource type="Script" path="res://scripts/minigames/homework/player_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://minigames/homework/scripts/player_camera.gd" id="6_camera"]
 
-[ext_resource type="Script" path="res://scripts/minigames/homework/writing_hand.gd" id="7_hand"]
+[ext_resource type="Script" path="res://minigames/homework/scripts/writing_hand.gd" id="7_hand"]
 
-[ext_resource type="PackedScene" path="res://scenes/minigames/homework/teacher.tscn" id="2_teacher_scene"]
+[ext_resource type="PackedScene" path="res://minigames/homework/scenes/teacher.tscn" id="2_teacher_scene"]
 
-[ext_resource type="PackedScene" path="res://scenes/minigames/homework/homework_hud.tscn" id="5_hud_scene"]
+[ext_resource type="PackedScene" path="res://minigames/homework/scenes/homework_hud.tscn" id="5_hud_scene"]
 
 [sub_resource type="AtlasTexture" id="ClassroomTexture"]
 atlas = ExtResource("3_art")

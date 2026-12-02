@@ -1,6 +1,6 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://scripts/minigames/homework/homework_hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://minigames/homework/scripts/homework_hud.gd" id="5_hud"]
 
 [sub_resource type="SystemFont" id="Font"]
 font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans CN", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei", "sans-serif")
@@ -37,17 +37,6 @@ corner_radius_bottom_right = 10
 default_font = SubResource("Font")
 default_font_size = 24
 Label/colors/font_color = Color(0.96, 0.93, 0.85, 1)
-
-[sub_resource type="Animation" id="Caught"]
-resource_name = "caught"
-length = 0.8
-tracks/0/type = "value"
-tracks/0/path = NodePath("DeathFlash:color")
-tracks/0/interp = 1
-tracks/0/keys = {"times": PackedFloat32Array(0, 0.8), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [Color(0.65, 0.13, 0.09, 0.45), Color(0.65, 0.13, 0.09, 0)]}
-
-[sub_resource type="AnimationLibrary" id="Animations"]
-_data = {"caught": SubResource("Caught")}
 
 [node name="Interface" type="Control"]
 script = ExtResource("5_hud")
@@ -322,7 +311,3 @@ theme_override_font_sizes/font_size = 26
 text = "回到窗口后继续，请重新按下操作键"
 vertical_alignment = 1
 horizontal_alignment = 1
-
-
-[node name="DeathAnimation" type="AnimationPlayer" parent="."]
-libraries = {&"": SubResource("Animations")}

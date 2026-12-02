@@ -5,8 +5,9 @@ signal completed
 enum Action { IDLE, LOOK, WRITE }
 enum Result { PLAYING, CAUGHT, WON }
 
-const TARGET_SECONDS := 30.0
-const RESTART_DELAY := 1.2
+const Config = preload("res://minigames/homework/scripts/homework_config.gd")
+
+@export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
 var action: Action = Action.IDLE
 var result: Result = Result.PLAYING
@@ -22,9 +23,18 @@ var held_keys: Dictionary = {}
 @onready var hand = $World/PlayerDesk/WritingHand
 
 
+func _enter_tree() -> void:
+	# 在子节点 _ready 前分发同一配置，避免首帧仍使用默认值。
+	$World/Teacher.config = config
+	$PlayerCamera.config = config
+	$HUD/Interface.config = config
+	$World/PlayerDesk/WritingInk.config = config
+	$World/PlayerDesk/WritingHand.config = config
+
+
 func _ready() -> void:
 	teacher.state_changed.connect(_on_teacher_state_changed)
-	hud.configure(TARGET_SECONDS)
+	hud.configure(config.target_seconds)
 	hud.set_paused(not focused)
 	_restart()
 
@@ -73,7 +83,7 @@ func _input(event: InputEvent) -> void:
 		return
 	held_keys[key] = true
 	if result != Result.PLAYING:
-		if key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= RESTART_DELAY:
+		if key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= config.restart_delay:
 			_restart()
 		return
 	# 被互斥锁挡住的按键不会在另一个键松开后自动生效。
@@ -111,9 +121,9 @@ func _advance_game(delta: float) -> void:
 			teacher.change_state()
 			continue
 		if action == Action.WRITE:
-			var needed := TARGET_SECONDS - written_seconds
+			var needed := config.target_seconds - written_seconds
 			if needed <= step:
-				written_seconds = TARGET_SECONDS
+				written_seconds = config.target_seconds
 				_finish(Result.WON)
 				return
 			written_seconds += step
@@ -138,9 +148,9 @@ func _on_teacher_state_changed(watching: bool) -> void:
 func _update_view(delta: float = 0.0) -> void:
 	var caught := result == Result.CAUGHT
 	camera.update_view(delta, action == Action.LOOK or caught, caught, result_age)
-	writing_ink.set_progress(written_seconds / TARGET_SECONDS)
+	writing_ink.set_progress(written_seconds / config.target_seconds)
 	hud.update_progress(written_seconds)
 	hud.update_actions(action == Action.LOOK, action == Action.WRITE)
 	hand.update_view(delta, action == Action.WRITE)
 	var ended := result != Result.PLAYING
-	hud.update_result(ended, result_age, ended and result_age >= RESTART_DELAY)
+	hud.update_result(ended, result_age, ended and result_age >= config.restart_delay)

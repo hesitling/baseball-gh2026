@@ -2,10 +2,9 @@ extends Node2D
 ## 只管理老师自己的状态与外观；由主控按时间边界推进，保持低帧率判定一致。
 signal state_changed(watching: bool)
 
-const MIN_STATE_SECONDS := 0.1
+const Config = preload("res://minigames/homework/scripts/homework_config.gd")
 
-@export var writing_duration := Vector2(3.0, 10.0)
-@export var watching_duration := Vector2(3.0, 7.0)
+@export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
 var watching := false
 var remaining_seconds := 0.0
@@ -38,11 +37,8 @@ func advance(delta: float) -> void:
 
 
 func _start_state() -> void:
-	var duration := watching_duration if watching else writing_duration
-	# 编辑器可自由填写范围；修正倒置和非正数，确保每次切换都能推进时间。
-	var lower := maxf(MIN_STATE_SECONDS, minf(duration.x, duration.y))
-	var upper := maxf(lower, maxf(duration.x, duration.y))
-	remaining_seconds = rng.randf_range(lower, upper)
+	var duration := config.teacher_duration_range(watching)
+	remaining_seconds = rng.randf_range(duration.x, duration.y)
 	back.visible = not watching
 	front.visible = watching
 	status.text = "老师正在巡视" if watching else "老师正在板书"
