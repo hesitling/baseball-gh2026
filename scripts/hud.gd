@@ -1,8 +1,11 @@
 extends Control
 
+const Config = preload("res://scripts/game_config.gd")
+
 signal action_requested
 signal pause_requested
 
+@export var config: Config = preload("res://resources/game_config.tres")
 @export var health_pip_scene: PackedScene
 
 var _displayed_health := 0
@@ -20,6 +23,12 @@ var _damage_flash_tween: Tween
 @onready var overlay_accent: ColorRect = %OverlayAccent
 @onready var action_button: Button = %ActionButton
 @onready var pause_button: Button = %PauseButton
+
+
+func _ready() -> void:
+	var shade: ColorRect = $RoundOverlay/Shade
+	shade.position = config.arena_position
+	shade.size = config.arena_size
 
 
 func configure(duration: float, lives: int) -> void:
@@ -41,7 +50,7 @@ func set_phase(duration: float, escaping: bool) -> void:
 
 func update_time(seconds: float) -> void:
 	time_label.text = "%05.2f" % seconds
-	time_label.theme_type_variation = &"WarningLabel" if seconds < 10.0 and seconds > 0.0 else &""
+	time_label.theme_type_variation = &"WarningLabel" if seconds < config.time_warning_threshold and seconds > 0.0 else &""
 	time_bar.value = seconds
 
 
@@ -53,15 +62,15 @@ func update_health(lives: int) -> void:
 	_displayed_health = lives
 	for index in range(health_display.get_child_count()):
 		var pip: Control = health_display.get_child(index)
-		pip.modulate.a = 1.0 if index < lives else 0.26
+		pip.modulate.a = 1.0 if index < lives else config.spent_health_opacity
 
 
 func _play_damage_flash() -> void:
 	_reset_damage_flash()
-	damage_flash.color.a = 0.5
+	damage_flash.color.a = config.damage_flash_opacity
 	_damage_flash_tween = create_tween()
 	_damage_flash_tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	_damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.5)
+	_damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, config.damage_flash_duration)
 
 
 func _reset_damage_flash() -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GameConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+survival_duration = 40.0
+escape_duration = 20.0
+arena_position = Vector2(40, 110)
+arena_size = Vector2(1760, 920)
+wall_thickness = 40.0
+safe_zone_size_ratio = Vector2(0.15, 0.15)
+player_speed = 475.0
+player_max_health = 3
+player_size = Vector2(48, 48)
+spawn_interval = 0.5
+warning_duration = 0.85
+impact_radius = 75.0
+random_target_chance = 0.15
+forward_target_chance = 0.4
+forward_angle_spread = 1.15
+forward_distance_min = 110.0
+forward_distance_max = 285.0
+damage_flash_duration = 0.5
+damage_flash_opacity = 0.5
+spent_health_opacity = 0.26
+time_warning_threshold = 10.0

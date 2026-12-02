@@ -1,9 +1,17 @@
 extends CharacterBody2D
 
+const Config = preload("res://scripts/game_config.gd")
+
 signal health_changed(health: int)
 
-@export var speed: float = 475.0
-@export_range(1, 10, 1) var max_health := 3
+@export var config: Config = preload("res://resources/game_config.tres")
+
+var speed: float:
+	get:
+		return config.player_speed
+var max_health: int:
+	get:
+		return config.player_max_health
 
 var health := 0
 var facing := Vector2.DOWN
@@ -12,6 +20,11 @@ var facing := Vector2.DOWN
 
 
 func _ready() -> void:
+	var shape := RectangleShape2D.new()
+	shape.size = config.player_size
+	$CollisionShape2D.shape = shape
+	var sprite: Sprite2D = $Visual/Sprite2D
+	sprite.scale = config.player_size / sprite.texture.get_size()
 	health = max_health
 	set_active(false)
 

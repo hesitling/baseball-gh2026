@@ -1,6 +1,6 @@
 [gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://fragment.gd" id="1_fragment"]
+[ext_resource type="Script" path="res://scripts/fragment.gd" id="1_fragment"]
 [ext_resource type="Texture2D" path="res://art/square.tres" id="2_square"]
 [ext_resource type="Shader" path="res://art/impact_circle.gdshader" id="3_circle"]
 
@@ -70,7 +70,6 @@ texture = ExtResource("2_square")
 
 [node name="WarningTimer" type="Timer" parent="."]
 process_callback = 0
-wait_time = 0.85
 one_shot = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]

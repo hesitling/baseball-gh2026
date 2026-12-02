@@ -1,11 +1,14 @@
 extends Node2D
 
-const Arena = preload("res://arena.gd")
-const FragmentSpawner = preload("res://fragment_spawner.gd")
-const Player = preload("res://player.gd")
-const HUD = preload("res://hud.gd")
+const Arena = preload("res://scripts/arena.gd")
+const FragmentSpawner = preload("res://scripts/fragment_spawner.gd")
+const Player = preload("res://scripts/player.gd")
+const HUD = preload("res://scripts/hud.gd")
+const Config = preload("res://scripts/game_config.gd")
 
 enum State { READY, PLAYING, ESCAPING, PAUSED, WON, LOST }
+
+@export var config: Config = preload("res://resources/game_config.tres")
 
 var state := State.READY
 var _paused_state := State.PLAYING
@@ -18,7 +21,15 @@ var _paused_state := State.PLAYING
 @onready var hud: HUD = $Interface/HUD
 
 
+func _enter_tree() -> void:
+	$Arena.config = config
+	$Player.config = config
+	$Interface/HUD.config = config
+
+
 func _ready() -> void:
+	round_timer.wait_time = config.survival_duration
+	escape_timer.wait_time = config.escape_duration
 	spawner.drop_due.connect(_on_drop_due)
 	spawner.player_hit.connect(_on_fragment_hit)
 	hud.configure(round_timer.wait_time, player.max_health)

@@ -1,11 +1,13 @@
 extends SceneTree
 
-const PlayerScene := preload("res://player.tscn")
-const FragmentScene := preload("res://fragment.tscn")
-const GameScene := preload("res://fall_zone.tscn")
-const Player = preload("res://player.gd")
-const Fragment = preload("res://fragment.gd")
-const Game = preload("res://fall_zone.gd")
+const PlayerScene := preload("res://scenes/player.tscn")
+const FragmentScene := preload("res://scenes/fragment.tscn")
+const GameScene := preload("res://scenes/fall_zone.tscn")
+const Player = preload("res://scripts/player.gd")
+const Fragment = preload("res://scripts/fragment.gd")
+const Game = preload("res://scripts/fall_zone.gd")
+const Config = preload("res://scripts/game_config.gd")
+const DefaultConfig = preload("res://resources/game_config.tres")
 const PHYSICS_FPS := 60
 
 var _suite := ""
@@ -24,13 +26,14 @@ func _run() -> void:
 		"fragment": _test_fragment,
 		"round": _test_round,
 		"escape": _test_escape,
+		"config": _test_config,
 	}
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		args = PackedStringArray(suites.keys())
 	for name in args:
 		if not suites.has(name):
-			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, round, or escape." % name)
+			printerr("[FAIL] Unknown suite: %s. Choose player, fragment, round, escape, or config." % name)
 			quit(2)
 			return
 
@@ -67,6 +70,104 @@ func _expect(condition: bool, message: String) -> void:
 func _ticks(count: int) -> void:
 	for index in range(count):
 		await physics_frame
+
+
+func _test_config() -> void:
+	var config := DefaultConfig.duplicate() as Config
+	config.survival_duration = 0.25
+	config.escape_duration = 0.35
+	config.arena_position = Vector2(100, 150)
+	config.arena_size = Vector2(1200, 700)
+	config.wall_thickness = 24.0
+	config.safe_zone_size_ratio = Vector2(0.2, 0.25)
+	config.player_speed = 300.0
+	config.player_max_health = 5
+	config.player_size = Vector2(32, 32)
+	config.spawn_interval = 0.1
+	config.warning_duration = 0.2
+	config.impact_radius = 40.0
+	config.random_target_chance = 0.0
+	config.forward_target_chance = 1.0
+	config.forward_angle_spread = 0.0
+	config.forward_distance_min = 100.0
+	config.forward_distance_max = 100.0
+	config.damage_flash_duration = 0.2
+	config.damage_flash_opacity = 0.7
+	config.spent_health_opacity = 0.1
+	config.time_warning_threshold = 0.1
+	var game := GameScene.instantiate() as Game
+	game.config = config
+	root.add_child(game)
+	var arena := game.arena
+	var player := game.player
+	var hud := game.hud
+	var spawner := game.spawner
+	_expect(arena.config == config and player.config == config and hud.config == config and spawner.config == config,
+		"Root config must be shared by all modules before their ready callbacks")
+	_expect(game.round_timer.wait_time == 0.25 and game.escape_timer.wait_time == 0.35,
+		"Both phase timers must use the Resource")
+	_expect(arena.play_bounds() == Rect2(config.arena_position, config.arena_size),
+		"Arena bounds must use the Resource")
+	_expect(arena.player_spawn.position == config.arena_size * 0.5,
+		"Player spawn must follow the configured arena center")
+	var floor_sprite: Sprite2D = arena.get_node("Floor")
+	_expect((floor_sprite.texture.get_size() * floor_sprite.scale).is_equal_approx(config.arena_size),
+		"Floor rendering must follow the configured arena size")
+	var east_wall: CollisionShape2D = arena.get_node("Walls/East")
+	_expect(east_wall.position == Vector2(1212, 350) and east_wall.shape.size == Vector2(24, 700),
+		"Wall collision positions and shapes must follow arena size and thickness")
+	_expect(arena.safe_zone_bounds().size.is_equal_approx(Vector2(240, 175)),
+		"Safe zone must use the configured width and height ratios")
+	_expect(player.health == 5 and player.speed == 300.0 and hud.health_display.get_child_count() == 5,
+		"Player properties and HUD lives must use the Resource")
+	_expect(player.get_node("CollisionShape2D").shape.size == Vector2(32, 32),
+		"Player collision size must use the Resource")
+	_expect(spawner.spawn_timer.wait_time == 0.1, "Spawn interval must use the Resource")
+	var shade: ColorRect = hud.get_node("RoundOverlay/Shade")
+	_expect(shade.get_rect() == Rect2(config.arena_position, config.arena_size),
+		"Round shade must follow the configured playable area")
+	hud.update_time(0.15)
+	_expect(hud.time_label.theme_type_variation == &"", "Time warning must honor the configured threshold")
+	hud.update_time(0.05)
+	_expect(hud.time_label.theme_type_variation == &"WarningLabel", "Configured time warning must activate")
+	spawner.spawn(arena.play_bounds(), player.global_position, Vector2.RIGHT, 1.0)
+	var fragment := spawner.fragments.get_child(0) as Fragment
+	_expect(fragment.config == config and fragment.warning_timer.wait_time == 0.2,
+		"Spawned fragments must inherit the Resource and warning duration")
+	_expect(fragment.impact_shape.shape.radius == 40.0, "Impact collision must use the configured radius")
+	_expect(fragment.global_position.is_equal_approx(player.global_position + Vector2(100, 0)),
+		"Target selection must use configured probabilities, angle, and distances")
+	var default_game := GameScene.instantiate() as Game
+	root.add_child(default_game)
+	_expect(default_game.player.get_node("CollisionShape2D").shape.size == DefaultConfig.player_size,
+		"Custom collision shapes must not mutate another scene instance")
+	_expect(default_game.round_timer.wait_time == 40.0 and DefaultConfig.player_max_health == 3,
+		"Custom config must not mutate the default Resource")
+	default_game.queue_free()
+	await process_frame
+	hud.action_button.pressed.emit()
+	spawner.stop()
+	await physics_frame
+	var start := player.position
+	Input.action_press(&"move_right")
+	await _ticks(6)
+	Input.action_release(&"move_right")
+	_expect(absf(player.position.x - start.x - 30.0) < 0.01, "Movement must use configured speed")
+	player.take_damage()
+	_expect(is_equal_approx(hud.damage_flash.color.a, 0.7), "Damage flash must use configured opacity")
+	var spent_pip: Control = hud.health_display.get_child(4)
+	_expect(is_equal_approx(spent_pip.modulate.a, 0.1), "Spent health pip must use configured opacity")
+	await _ticks(7)
+	_expect(hud.damage_flash.color.a > 0.2 and hud.damage_flash.color.a < 0.4,
+		"Damage flash must use configured fade duration")
+	await _ticks(5)
+	_expect(game.state == Game.State.ESCAPING and hud.time_bar.max_value == 0.35,
+		"Configured survival duration must trigger escape with the configured HUD duration")
+	await _ticks(22)
+	_expect(game.state == Game.State.LOST and is_zero_approx(hud.damage_flash.color.a),
+		"Configured escape duration must trigger timeout failure")
+	game.queue_free()
+	await process_frame
 
 
 func _test_player() -> void:
