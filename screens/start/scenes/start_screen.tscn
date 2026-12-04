@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://dst8elwr0kjak"]
+
+[ext_resource type="Script" uid="uid://dxb7i0jfbv0mx" path="res://screens/start/scripts/start_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
+[ext_resource type="Script" uid="uid://b7tm3o3555yqf" path="res://screens/start/scripts/dialogue_cycle.gd" id="3"]
+
+[node name="StartScreen" type="Control" unique_id=689610621]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="BedroomBackground" type="Control" parent="." unique_id=883944011]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="StartPrompt" type="VBoxContainer" parent="." unique_id=1870924290]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -190.0
+offset_right = 360.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 42
+
+[node name="Title" type="Label" parent="StartPrompt" unique_id=1856018416]
+layout_mode = 2
+theme_override_font_sizes/font_size = 88
+text = "棒 球 棍"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="StartPrompt" unique_id=549652832]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "点击任意处开始游戏"
+horizontal_alignment = 1
+
+[node name="ExitButton" type="Button" parent="." unique_id=1690488726]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 36.0
+offset_right = 128.0
+offset_bottom = 112.0
+tooltip_text = "退出游戏"
+theme_override_font_sizes/font_size = 38
+text = "⏻"
+
+[node name="DialogueCycle" type="Control" parent="." unique_id=62052655]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 120.0
+offset_top = -196.0
+offset_right = -120.0
+offset_bottom = -56.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Text" type="Label" parent="DialogueCycle" unique_id=1072062513]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 34
+text = "闺女，起床了没"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExitDialog" type="ConfirmationDialog" parent="." unique_id=182553234]
+unique_name_in_owner = true
+title = "退出游戏"
+ok_button_text = "退出游戏"
+dialog_text = "确定要退出游戏吗？"
+cancel_button_text = "继续游戏"
+
+[node name="FadeLayer" type="ColorRect" parent="." unique_id=1387068576]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[connection signal="pressed" from="ExitButton" to="." method="_request_exit"]
