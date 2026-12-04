@@ -2,15 +2,20 @@ extends Node2D
 ## 独立小游戏：实例化此场景，通过 completed 信号接入主游戏。
 signal completed
 
-enum Action { IDLE, LOOK, WRITE }
-enum Result { PLAYING, CAUGHT, WON }
-
 const Config = preload("res://minigames/homework/scripts/homework_config.gd")
+const RoundState = preload("res://minigames/homework/scripts/homework_round_state.gd")
+const Action = RoundState.Action
+const Result = RoundState.Result
 
 @export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
-var action: Action = Action.IDLE
-var result: Result = Result.PLAYING
+var _round_state := RoundState.new()
+var action: int:
+	get:
+		return _round_state.action
+var result: int:
+	get:
+		return _round_state.result
 var written_seconds := 0.0
 var result_age := 0.0
 var focused := true
@@ -40,8 +45,7 @@ func _ready() -> void:
 
 
 func _restart() -> void:
-	action = Action.IDLE
-	result = Result.PLAYING
+	_round_state.restart()
 	teacher.reset()
 	written_seconds = 0.0
 	camera.reset()
@@ -57,7 +61,8 @@ func _notification(what: int) -> void:
 		focused = false
 		if is_node_ready():
 			hud.set_paused(true)
-		action = Action.IDLE
+		_round_state.release_action(Action.LOOK)
+		_round_state.release_action(Action.WRITE)
 		held_keys.clear()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		focused = true
@@ -77,7 +82,7 @@ func _input(event: InputEvent) -> void:
 		if (key == KEY_W and action == Action.LOOK) or (
 			key in [KEY_ENTER, KEY_KP_ENTER] and action == Action.WRITE
 		):
-			action = Action.IDLE
+			_round_state.release_action(Action.LOOK if key == KEY_W else Action.WRITE)
 		return
 	if held_keys.has(key) or not focused:
 		return
@@ -86,13 +91,12 @@ func _input(event: InputEvent) -> void:
 		if key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= config.restart_delay:
 			_restart()
 		return
-	# 被互斥锁挡住的按键不会在另一个键松开后自动生效。
-	if action != Action.IDLE:
-		return
 	if key == KEY_W:
-		action = Action.LOOK
+		if not _round_state.begin_action(Action.LOOK):
+			return
 	else:
-		action = Action.WRITE
+		if not _round_state.begin_action(Action.WRITE):
+			return
 		if teacher.watching:
 			_finish(Result.CAUGHT)
 
@@ -132,8 +136,8 @@ func _advance_game(delta: float) -> void:
 
 
 func _finish(next_result: Result) -> void:
-	result = next_result
-	action = Action.IDLE
+	if not _round_state.finish(next_result):
+		return
 	result_age = 0.0
 	hud.show_result(result == Result.CAUGHT, written_seconds)
 	if result == Result.WON:
