@@ -1,0 +1,47 @@
+name: unit-test
+run-name: ${{ github.head_ref || github.ref_name }}-unit-test
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+
+concurrency:
+  group: unit-test-${{ github.event.number || github.run_id }}
+  cancel-in-progress: true
+
+
+jobs:
+  unit-test:
+    name: "CI Unit Test"
+    runs-on: 'ubuntu-22.04'
+    timeout-minutes: 10 # The overall timeout
+
+    steps:
+      # Checkout the repository
+      - uses: actions/checkout@v4
+
+      - name: Copy CI project.godot
+        run: cp .github/workflows/resources/project.godot .
+
+      - name: Run GdUnit4 tests
+        uses: godot-gdunit-labs/gdUnit4-action@v1
+        with:
+          godot-version: '4.5.1'
+          project_dir: .
+          paths: |
+            res://Tests/Unit
+          timeout: 10
+          report-name: test_report.xml
+        
+      - name: "Upload Unit Test Reports"
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: "Test Reports"
+          path: |
+            reports/**
+            /var/lib/systemd/coredump/**
+            /var/log/syslog
