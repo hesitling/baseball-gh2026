@@ -35,16 +35,14 @@ func _ready() -> void:
 	blackout.show()
 	_story_adapter.start_timeline(INTRO_TIMELINE)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if _story_controls.contains_input(event.position):
-			return
-		Dialogic.Inputs.handle_input()
-		get_viewport().set_input_as_handled()
-
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and _story_controls.contains_input(event.position):
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+		return
+	if _story_controls.contains_input(event.position):
 		Dialogic.Inputs.action_was_consumed = true
+		return
+	Dialogic.Inputs.handle_input()
+	get_viewport().set_input_as_handled()
 
 func _show_intro() -> void:
 	blackout.show()
