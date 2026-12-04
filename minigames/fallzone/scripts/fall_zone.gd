@@ -1,4 +1,4 @@
-extends Node2D
+extends MinigameSession
 
 const Arena = preload("res://minigames/fallzone/scripts/arena.gd")
 const FragmentSpawner = preload("res://minigames/fallzone/scripts/fragment_spawner.gd")
@@ -66,6 +66,7 @@ func _on_action_requested() -> void:
 func _start_round() -> void:
 	if not _round_state.start():
 		return
+	reset_completion()
 	escape_timer.stop()
 	arena.safe_zone.hide()
 	_presenter.show_playing(round_timer.wait_time)
@@ -127,6 +128,7 @@ func _try_escape() -> bool:
 		return false
 	_finish_round(State.WON, escape_timer.time_left)
 	_presenter.show_won(player.health, escape_timer.time_left)
+	report_completed()
 	return true
 
 

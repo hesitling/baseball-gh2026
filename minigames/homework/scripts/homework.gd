@@ -1,6 +1,5 @@
-extends Node2D
+extends MinigameSession
 ## 独立小游戏：实例化此场景，通过 completed 信号接入主游戏。
-signal completed
 
 const Config = preload("res://minigames/homework/scripts/homework_config.gd")
 const RoundState = preload("res://minigames/homework/scripts/homework_round_state.gd")
@@ -48,6 +47,7 @@ func _ready() -> void:
 
 
 func _restart() -> void:
+	reset_completion()
 	_round_state.restart()
 	teacher.reset()
 	written_seconds = 0.0
@@ -144,7 +144,7 @@ func _finish(next_result: Result) -> void:
 	result_age = 0.0
 	_presenter.show_result(result == Result.CAUGHT, written_seconds)
 	if result == Result.WON:
-		completed.emit()
+		report_completed()
 
 
 func _on_teacher_state_changed(watching: bool) -> void:
