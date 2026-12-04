@@ -5,13 +5,15 @@ const FragmentSpawner = preload("res://minigames/fallzone/scripts/fragment_spawn
 const Player = preload("res://minigames/fallzone/scripts/player.gd")
 const HUD = preload("res://minigames/fallzone/scripts/hud.gd")
 const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
-
-enum State { READY, PLAYING, ESCAPING, PAUSED, WON, LOST }
+const RoundState = preload("res://minigames/fallzone/scripts/fall_zone_round_state.gd")
+const State = RoundState.State
 
 @export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
-var state := State.READY
-var _paused_state := State.PLAYING
+var _round_state := RoundState.new()
+var state:
+	get:
+		return _round_state.state
 
 @onready var arena: Arena = $Arena
 @onready var spawner: FragmentSpawner = arena.fragment_spawner
@@ -55,16 +57,19 @@ func _on_action_requested() -> void:
 		State.READY, State.WON, State.LOST:
 			_start_round()
 		State.PAUSED:
-			_on_pause_requested()
+			if _round_state.resume():
+				get_tree().paused = false
+				hud.hide_overlay()
 
 
 func _start_round() -> void:
+	if not _round_state.start():
+		return
 	escape_timer.stop()
 	arena.safe_zone.hide()
 	hud.set_phase(round_timer.wait_time, false)
 	spawner.clear()
 	player.reset(arena.player_spawn.global_position)
-	state = State.PLAYING
 	player.set_active(true)
 	round_timer.start()
 	spawner.start()
@@ -75,14 +80,11 @@ func _start_round() -> void:
 func _on_pause_requested() -> void:
 	match state:
 		State.PLAYING, State.ESCAPING:
-			_paused_state = state
-			state = State.PAUSED
-			get_tree().paused = true
-			hud.show_overlay("已暂停", "继续后，倒计时和碎片预警将恢复。", "继续游戏", &"secondary")
+			if _round_state.pause():
+				get_tree().paused = true
+				hud.show_overlay("已暂停", "继续后，倒计时和碎片预警将恢复。", "继续游戏", &"secondary")
 		State.PAUSED:
-			get_tree().paused = false
-			state = _paused_state
-			hud.hide_overlay()
+			_on_action_requested()
 
 
 func _on_drop_due() -> void:
@@ -111,9 +113,8 @@ func _on_health_changed(lives: int) -> void:
 
 
 func _on_round_timeout() -> void:
-	if state != State.PLAYING:
+	if not _round_state.begin_escape():
 		return
-	state = State.ESCAPING
 	arena.safe_zone.show()
 	escape_timer.start()
 	hud.set_phase(escape_timer.wait_time, true)
@@ -138,7 +139,8 @@ func _on_escape_timeout() -> void:
 
 
 func _finish_round(result: State, time_left: float) -> void:
-	state = result
+	if not _round_state.finish(result):
+		return
 	player.set_active(false)
 	spawner.stop()
 	round_timer.stop()
