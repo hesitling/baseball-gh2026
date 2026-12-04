@@ -32,10 +32,12 @@ func setup(
 	_layout()
 
 
-func set_speeds(speeds: Array[float]) -> void:
-	_speeds = speeds
+func set_speeds(speeds: Array) -> void:
+	_speeds.clear()
 	_speed_button.clear()
-	for speed in _speeds:
+	for value in speeds:
+		var speed := float(value)
+		_speeds.append(speed)
 		_speed_button.add_item("%.1f 倍" % speed)
 
 
