@@ -4,12 +4,14 @@ signal completed
 
 const Config = preload("res://minigames/homework/scripts/homework_config.gd")
 const RoundState = preload("res://minigames/homework/scripts/homework_round_state.gd")
+const Presenter = preload("res://minigames/homework/scripts/homework_presenter.gd")
 const Action = RoundState.Action
 const Result = RoundState.Result
 
 @export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
 var _round_state := RoundState.new()
+var _presenter := Presenter.new()
 var action: int:
 	get:
 		return _round_state.action
@@ -39,8 +41,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	teacher.state_changed.connect(_on_teacher_state_changed)
-	hud.configure(config.target_seconds)
-	hud.set_paused(not focused)
+	_presenter.setup(hud)
+	_presenter.configure(config.target_seconds)
+	_presenter.set_paused(not focused)
 	_restart()
 
 
@@ -51,7 +54,7 @@ func _restart() -> void:
 	camera.reset()
 	hand.reset()
 	result_age = 0.0
-	hud.reset()
+	_presenter.reset()
 	# 重开时仍按住的键要先释放，防止 Enter 直接开始抄写。
 	_update_view()
 
@@ -60,14 +63,14 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		focused = false
 		if is_node_ready():
-			hud.set_paused(true)
+			_presenter.set_paused(true)
 		_round_state.release_action(Action.LOOK)
 		_round_state.release_action(Action.WRITE)
 		held_keys.clear()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		focused = true
 		if is_node_ready():
-			hud.set_paused(false)
+			_presenter.set_paused(false)
 
 
 func _input(event: InputEvent) -> void:
@@ -139,7 +142,7 @@ func _finish(next_result: Result) -> void:
 	if not _round_state.finish(next_result):
 		return
 	result_age = 0.0
-	hud.show_result(result == Result.CAUGHT, written_seconds)
+	_presenter.show_result(result == Result.CAUGHT, written_seconds)
 	if result == Result.WON:
 		completed.emit()
 
@@ -153,8 +156,8 @@ func _update_view(delta: float = 0.0) -> void:
 	var caught := result == Result.CAUGHT
 	camera.update_view(delta, action == Action.LOOK or caught, caught, result_age)
 	writing_ink.set_progress(written_seconds / config.target_seconds)
-	hud.update_progress(written_seconds)
-	hud.update_actions(action == Action.LOOK, action == Action.WRITE)
+	_presenter.update_progress(written_seconds)
+	_presenter.update_actions(action == Action.LOOK, action == Action.WRITE)
 	hand.update_view(delta, action == Action.WRITE)
 	var ended := result != Result.PLAYING
-	hud.update_result(ended, result_age, ended and result_age >= config.restart_delay)
+	_presenter.update_result(ended, result_age, ended and result_age >= config.restart_delay)
