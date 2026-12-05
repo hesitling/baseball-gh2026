@@ -25,6 +25,7 @@ directories/dch_directory={
 "unit_test_character": "res://addons/dialogic/Tests/Resources/unit_test_character.dch"
 }
 directories/dtl_directory={
+"car": "res://screens/story/timelines/car.dtl",
 "intro": "res://screens/story/timelines/intro.dtl"
 }
 layout/style_directory={}

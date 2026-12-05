@@ -1,14 +1,18 @@
 extends Control
-## 卧室背景绘制层，后续可通过 bedroom_texture 替换为正式美术。
+## 开始界面和卧室剧情共用的背景，可在场景中替换图片。
 
-@export var bedroom_texture: Texture2D
+@export var bedroom_texture: Texture2D = preload("res://screens/start/art/bedroom.jpg")
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func _draw() -> void:
 	if bedroom_texture:
-		draw_texture_rect(bedroom_texture, Rect2(Vector2.ZERO, size), false)
+		# 按比例铺满画面，居中裁切，避免拉伸人物与家具。
+		var texture_size := bedroom_texture.get_size()
+		var scale_factor := maxf(size.x / texture_size.x, size.y / texture_size.y)
+		var drawn_size := texture_size * scale_factor
+		draw_texture_rect(bedroom_texture, Rect2((size - drawn_size) * 0.5, drawn_size), false)
 		return
 	draw_set_transform(Vector2.ZERO, 0.0, size / Vector2(1840, 1080))
 	draw_rect(Rect2(0, 0, 1840, 750), Color("b7a59b"))
