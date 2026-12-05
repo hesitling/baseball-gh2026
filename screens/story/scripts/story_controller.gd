@@ -6,6 +6,7 @@ const CAR_TIMELINE := "res://screens/story/timelines/car.dtl"
 const CLASSROOM_TIMELINE := "res://screens/story/timelines/classroom.dtl"
 const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
+const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
 const ClassroomBackground = preload("res://screens/story/scripts/classroom_background.gd")
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
@@ -39,6 +40,7 @@ var _effect_playing := false
 var _diary_pending := false
 var _diary_open := false
 var _chapter_four_playing := false
+var _chapter_five_playing := false
 var _homework: MinigameSession
 
 func _process(delta: float) -> void:
@@ -220,6 +222,10 @@ func _resume_in_classroom() -> void:
 	_story_adapter.start_timeline(CLASSROOM_TIMELINE)
 
 func _on_timeline_finished() -> void:
+	if _chapter_five_playing:
+		_chapter_five_playing = false
+		_start_chapter_six.call_deferred()
+		return
 	if _chapter_four_playing:
 		_chapter_four_playing = false
 		_story_finished = true
@@ -261,7 +267,22 @@ func _start_chapter_five() -> void:
 	show()
 	_story_finished = false
 	_show_text_box()
+	_chapter_five_playing = true
 	_story_adapter.start_timeline(CHAPTER_FIVE_TIMELINE)
+
+func _start_chapter_six() -> void:
+	$ClassroomBackground.hide()
+	var background := TextureRect.new()
+	background.name = "CafeteriaBackground"
+	background.texture = load("res://screens/story/art/cafeteria.jpg")
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	move_child(background, 0)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_show_text_box()
+	_story_adapter.start_timeline(CHAPTER_SIX_TIMELINE)
 
 func _open_history() -> void:
 	_story_controls.update_history(_history)

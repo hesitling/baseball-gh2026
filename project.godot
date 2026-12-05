@@ -28,6 +28,7 @@ directories/dtl_directory={
 "car": "res://screens/story/timelines/car.dtl",
 "chapter_five": "res://screens/story/timelines/chapter_five.dtl",
 "chapter_four": "res://screens/story/timelines/chapter_four.dtl",
+"chapter_six": "res://screens/story/timelines/chapter_six.dtl",
 "classroom": "res://screens/story/timelines/classroom.dtl",
 "intro": "res://screens/story/timelines/intro.dtl"
 }
