@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dycjxtr7fpx7q" path="res://screens/story/scripts/story_controller.gd" id="1"]
 [ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
-[ext_resource type="Texture2D" path="res://screens/story/art/protagonist.png" id="3_portrait"]
+[ext_resource type="Texture2D" uid="uid://di0q5pw2iakxm" path="res://screens/story/art/protagonist.png" id="3_portrait"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_text"]
 bg_color = Color(0.32, 0.32, 0.33, 0.92)
@@ -40,7 +40,7 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.21, 0.67, 0.87, 0.95)
+border_color = Color(0.21, 0.67, 0.87, 0)
 
 [node name="StoryScreen" type="Control" unique_id=252784223]
 layout_mode = 3
@@ -88,14 +88,19 @@ theme_override_styles/panel = SubResource("StyleBox_text")
 
 [node name="Line" type="Label" parent="TextBox" unique_id=671012773]
 unique_name_in_owner = true
-layout_mode = 0
-offset_right = 1831.0
-offset_bottom = 284.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_right = -28.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
 theme_override_fonts/font = SubResource("SystemFont_bold")
 theme_override_font_sizes/font_size = 30
 text = "闺女！"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 2
 
@@ -189,37 +194,48 @@ offset_left = 120.0
 offset_top = 100.0
 offset_right = 620.0
 offset_bottom = 820.0
+scale = Vector2(1.2, 1.2)
+pivot_offset = Vector2(250, 720)
 mouse_filter = 2
 texture = ExtResource("3_portrait")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="OtherPortrait" type="Panel" parent="." unique_id=1501136928]
+[node name="OtherPortrait" type="TextureRect" parent="." unique_id=1501136928]
 unique_name_in_owner = true
-modulate = Color(0.7, 0.45, 0.3, 0.65)
+visible = false
 layout_mode = 0
 offset_left = 1220.0
 offset_top = 250.0
 offset_right = 1720.0
 offset_bottom = 820.0
+scale = Vector2(1.2, 1.2)
+pivot_offset = Vector2(250, 570)
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="HistoryDialog" type="AcceptDialog" parent="." unique_id=884177700]
 unique_name_in_owner = true
 title = "剧情回顾"
 ok_button_text = "关闭"
 
-[node name="HistoryText" type="Label" parent="HistoryDialog" unique_id=789685495]
-unique_name_in_owner = true
+[node name="HistoryScroll" type="ScrollContainer" parent="HistoryDialog"]
 custom_minimum_size = Vector2(820, 460)
+horizontal_scroll_mode = 0
+
+[node name="HistoryText" type="Label" parent="HistoryDialog/HistoryScroll" unique_id=789685495]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
 text = "暂无已播放对话"
 autowrap_mode = 2
 
 [node name="NameCard" type="Panel" parent="." unique_id=1842500123]
 unique_name_in_owner = true
-z_index = 4
 visible = false
+z_index = 4
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -232,6 +248,8 @@ offset_right = 500.0
 offset_bottom = 245.0
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(1.5, 1.5)
+pivot_offset = Vector2(500, 245)
 theme_override_styles/panel = SubResource("StyleBox_name_card")
 
 [node name="PortraitFrame" type="Panel" parent="NameCard" unique_id=1831305230]
@@ -326,16 +344,17 @@ vertical_alignment = 1
 
 [node name="MotherPrompt" type="Panel" parent="." unique_id=1831305238]
 unique_name_in_owner = true
-z_index = 3
 visible = false
+z_index = 3
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = -1
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 320.0
+offset_left = -650.0
 offset_top = -160.0
-offset_right = -320.0
+offset_right = 650.0
 offset_bottom = -70.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -353,8 +372,8 @@ offset_right = -18.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.12, 0.18, 0.22, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
 text = "母亲：一天到晚丢三落四，不知道你怎么上的学"
 horizontal_alignment = 1
 vertical_alignment = 1
