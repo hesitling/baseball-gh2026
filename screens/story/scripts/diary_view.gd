@@ -1,0 +1,110 @@
+extends CanvasLayer
+## 日记阅读器独立管理翻页和关闭，不依赖剧情框架。
+
+signal closed
+@export var background_texture: Texture2D
+
+var page_index := 0
+var pages: Array = []
+var _title: Label
+var _body: Label
+var _counter: Label
+var _notice: Label
+var _scroll: ScrollContainer
+var _notice_tween: Tween
+
+func _ready() -> void:
+	layer = 100
+	pages = JSON.parse_string(FileAccess.get_file_as_string("res://screens/story/resources/diary_chapter_one.json"))
+	var paper := ColorRect.new()
+	paper.color = Color("f3ead3")
+	add_child(paper)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if background_texture != null:
+		var background := TextureRect.new()
+		background.texture = background_texture
+		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		paper.add_child(background)
+		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var margin := MarginContainer.new()
+	paper.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 40)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 20)
+	margin.add_child(layout)
+	var close_button := Button.new()
+	close_button.text = "合上日记本"
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	close_button.add_theme_font_size_override("font_size", 28)
+	close_button.pressed.connect(_close)
+	layout.add_child(close_button)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(_scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 24)
+	_scroll.add_child(content)
+	_title = _make_label(36)
+	content.add_child(_title)
+	_body = _make_label(30)
+	_body.add_theme_constant_override("line_spacing", 12)
+	content.add_child(_body)
+	_notice = _make_label(26)
+	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice.custom_minimum_size.y = 40
+	layout.add_child(_notice)
+	var navigation := HBoxContainer.new()
+	layout.add_child(navigation)
+	var previous := Button.new()
+	previous.text = "上一页"
+	previous.add_theme_font_size_override("font_size", 28)
+	previous.pressed.connect(_turn_page.bind(-1))
+	navigation.add_child(previous)
+	_counter = _make_label(26)
+	_counter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	navigation.add_child(_counter)
+	var next := Button.new()
+	next.text = "下一页"
+	next.add_theme_font_size_override("font_size", 28)
+	next.pressed.connect(_turn_page.bind(1))
+	navigation.add_child(next)
+	_render_page()
+
+func _make_label(font_size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("393026"))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+func _turn_page(direction: int) -> void:
+	var target := page_index + direction
+	if target < 0 or target >= pages.size():
+		_notice.text = "已经是第一页了" if target < 0 else "已经是最后一页了"
+		if _notice_tween != null:
+			_notice_tween.kill()
+		_notice.modulate.a = 1.0
+		_notice_tween = create_tween()
+		_notice_tween.tween_interval(2.0)
+		_notice_tween.tween_property(_notice, "modulate:a", 0.0, 0.2)
+		return
+	page_index = target
+	_render_page()
+
+func _render_page() -> void:
+	_title.text = pages[page_index].title
+	_body.text = pages[page_index].body
+	_counter.text = "%d / %d" % [page_index + 1, pages.size()]
+	_notice.text = ""
+	_scroll.scroll_vertical = 0
+
+func _close() -> void:
+	closed.emit()
+	queue_free()
