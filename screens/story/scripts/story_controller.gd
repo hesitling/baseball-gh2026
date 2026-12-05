@@ -7,6 +7,7 @@ const CLASSROOM_TIMELINE := "res://screens/story/timelines/classroom.dtl"
 const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
 const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
+const RETALIATION_TIMELINE := "res://screens/story/timelines/retaliation.dtl"
 const ClassroomBackground = preload("res://screens/story/scripts/classroom_background.gd")
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
@@ -41,6 +42,9 @@ var _diary_pending := false
 var _diary_open := false
 var _chapter_four_playing := false
 var _chapter_five_playing := false
+var _chapter_six_playing := false
+var _retaliation_playing := false
+var _choices: VBoxContainer
 var _homework: MinigameSession
 
 func _process(delta: float) -> void:
@@ -65,6 +69,7 @@ func _ready() -> void:
 	_story_adapter.school_arrival_requested.connect(_show_school_background)
 	_story_adapter.fallzone_requested.connect(_enter_fallzone)
 	_story_adapter.timeline_finished.connect(_on_timeline_finished)
+	_story_adapter.branch_classroom_requested.connect(_return_to_classroom)
 	_story_controls = StoryControls.new()
 	add_child(_story_controls)
 	_story_controls.setup(%SpeedButton, %HistoryButton, %HistoryDialog, %HistoryText, text_box)
@@ -92,6 +97,9 @@ func _align_portraits() -> void:
 		portrait.position.y = text_box.position.y - portrait.size.y
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_choices):
+		# 选择阶段交给按钮处理，点击不推进已结束的时间线。
+		return
 	if _diary_open:
 		return
 	if _diary_pending and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -222,6 +230,14 @@ func _resume_in_classroom() -> void:
 	_story_adapter.start_timeline(CLASSROOM_TIMELINE)
 
 func _on_timeline_finished() -> void:
+	if _retaliation_playing:
+		_retaliation_playing = false
+		_show_death_ending.call_deferred()
+		return
+	if _chapter_six_playing:
+		_chapter_six_playing = false
+		_show_choices.call_deferred()
+		return
 	if _chapter_five_playing:
 		_chapter_five_playing = false
 		_start_chapter_six.call_deferred()
@@ -282,18 +298,73 @@ func _start_chapter_six() -> void:
 	move_child(background, 0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_show_text_box()
+	_chapter_six_playing = true
 	_story_adapter.start_timeline(CHAPTER_SIX_TIMELINE)
+
+func _show_choices() -> void:
+	_choices = VBoxContainer.new()
+	_choices.name = "StoryChoices"
+	_choices.z_index = 10
+	_choices.add_theme_constant_override("separation", 24)
+	add_child(_choices)
+	_choices.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_choices.position = Vector2(size.x * 0.64, size.y * 0.34)
+	for index in range(2):
+		var button := Button.new()
+		button.text = "A  不理睬" if index == 0 else "B  反击回去"
+		button.custom_minimum_size = Vector2(300, 70)
+		button.add_theme_font_size_override("font_size", 30)
+		var preview := "算了，懒得鸟这些人这些事，没力气" if index == 0 else "我都高三了，还让着她，忍受这口气？"
+		button.mouse_entered.connect(_preview_choice.bind(preview))
+		button.focus_entered.connect(_preview_choice.bind(preview))
+		if index == 1:
+			button.pressed.connect(_choose_retaliation)
+		_choices.add_child(button)
+
+func _preview_choice(words: String) -> void:
+	# 悬停只预览，不将未选择的独白写入剧情回顾。
+	_show_line("你", words, false)
+
+func _choose_retaliation() -> void:
+	_choices.hide()
+	_choices.queue_free()
+	_choices = null
+	_retaliation_playing = true
+	_story_adapter.start_timeline.call_deferred(RETALIATION_TIMELINE)
+
+func _return_to_classroom() -> void:
+	$CafeteriaBackground.hide()
+	$ClassroomBackground.show()
+
+func _show_death_ending() -> void:
+	_effect_playing = true
+	var ending := CanvasLayer.new()
+	ending.layer = 1024
+	add_child(ending)
+	var shade := ColorRect.new()
+	shade.color = Color.BLACK
+	ending.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var title := Label.new()
+	title.text = "死亡结局"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 48)
+	shade.add_child(title)
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await get_tree().create_timer(2.0).timeout
+	get_tree().change_scene_to_file("res://screens/start/scenes/start_screen.tscn")
 
 func _open_history() -> void:
 	_story_controls.update_history(_history)
 
-func _show_line(who: String, words: String) -> void:
+func _show_line(who: String, words: String, record_history: bool = true) -> void:
 	words = words.replace("{player_name}", player_name)
 	speaker.text = who
 	line.text = words
 	line.visible_characters = 0
 	_letter_elapsed = 0.0
-	if not who.is_empty() and not words.is_empty():
+	if record_history and not who.is_empty() and not words.is_empty():
 		_history.append("%s：%s" % [who, words])
 	var has_speaker := not who.is_empty()
 	speaker.visible = has_speaker

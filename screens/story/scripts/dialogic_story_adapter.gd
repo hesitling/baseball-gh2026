@@ -8,6 +8,7 @@ signal line_received(speaker: String, words: String)
 signal school_arrival_requested
 signal fallzone_requested
 signal timeline_finished
+signal branch_classroom_requested
 
 
 func _ready() -> void:
@@ -36,6 +37,8 @@ func end_timeline() -> void:
 func _on_dialogic_signal(argument: Variant) -> void:
 	var event := str(argument)
 	match event:
+		"branch_classroom":
+			branch_classroom_requested.emit()
 		"school_arrival":
 			school_arrival_requested.emit()
 		"fallzone_start":
