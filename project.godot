@@ -26,6 +26,9 @@ directories/dch_directory={
 }
 directories/dtl_directory={
 "car": "res://screens/story/timelines/car.dtl",
+"chapter_five": "res://screens/story/timelines/chapter_five.dtl",
+"chapter_four": "res://screens/story/timelines/chapter_four.dtl",
+"classroom": "res://screens/story/timelines/classroom.dtl",
 "intro": "res://screens/story/timelines/intro.dtl"
 }
 layout/style_directory={}
@@ -78,6 +81,7 @@ window/size/viewport_height=1080
 window/size/window_width_override=1380
 window/size/window_height_override=810
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [dotnet]
 

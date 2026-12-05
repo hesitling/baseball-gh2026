@@ -12,6 +12,7 @@
 [wait time="2.0"]
 [signal arg="line|父亲|你！哎呀……"]
 [wait time="2.0"]
+[signal arg="school_arrival"]
 [signal arg="line|父亲|到了，上学去吧"]
 [wait_input]
 [signal arg="line|你|这就到了？！"]
@@ -32,3 +33,4 @@
 [wait_input]
 [signal arg="line|你|可是它要砸死我了啊！！！"]
 [wait_input]
+[signal arg="fallzone_start"]

@@ -5,15 +5,24 @@ signal intro_show_requested
 signal intro_next_requested
 signal intro_end_requested
 signal line_received(speaker: String, words: String)
+signal school_arrival_requested
+signal fallzone_requested
+signal timeline_finished
 
 
 func _ready() -> void:
 	Dialogic.signal_event.connect(_on_dialogic_signal)
+	Dialogic.timeline_ended.connect(_on_timeline_ended)
 
 
 func _exit_tree() -> void:
 	if Dialogic.signal_event.is_connected(_on_dialogic_signal):
 		Dialogic.signal_event.disconnect(_on_dialogic_signal)
+	if Dialogic.timeline_ended.is_connected(_on_timeline_ended):
+		Dialogic.timeline_ended.disconnect(_on_timeline_ended)
+
+func _on_timeline_ended() -> void:
+	timeline_finished.emit()
 
 
 func start_timeline(path: String) -> void:
@@ -27,6 +36,10 @@ func end_timeline() -> void:
 func _on_dialogic_signal(argument: Variant) -> void:
 	var event := str(argument)
 	match event:
+		"school_arrival":
+			school_arrival_requested.emit()
+		"fallzone_start":
+			fallzone_requested.emit()
 		"intro_show":
 			intro_show_requested.emit()
 		"intro_next":
