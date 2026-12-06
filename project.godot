@@ -28,9 +28,14 @@ directories/dtl_directory={
 "car": "res://screens/story/timelines/car.dtl",
 "chapter_five": "res://screens/story/timelines/chapter_five.dtl",
 "chapter_four": "res://screens/story/timelines/chapter_four.dtl",
+"chapter_nine": "res://screens/story/timelines/chapter_nine.dtl",
+"chapter_seven_one": "res://screens/story/timelines/chapter_seven_one.dtl",
+"chapter_seven_two": "res://screens/story/timelines/chapter_seven_two.dtl",
 "chapter_six": "res://screens/story/timelines/chapter_six.dtl",
 "classroom": "res://screens/story/timelines/classroom.dtl",
-"intro": "res://screens/story/timelines/intro.dtl"
+"intro": "res://screens/story/timelines/intro.dtl",
+"retaliation": "res://screens/story/timelines/retaliation.dtl",
+"text_six_and_chapter_eight": "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
 }
 layout/style_directory={}
 glossary/default_case_sensitive=true

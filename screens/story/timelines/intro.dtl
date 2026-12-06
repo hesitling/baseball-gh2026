@@ -5,6 +5,8 @@
 [wait_input]
 [signal arg="line|你|（突然惊醒，你的心脏还在狂跳）"]
 [wait_input]
+[signal arg="line|你|（根本没亮的天......又要去上学了）"]
+[wait_input]
 [signal arg="line|你|我在起床了！我以为我起来了……"]
 [wait_input]
 [signal arg="line|父亲|来不及了，拿上饭直接走吧！我先下楼把车开过来"]
