@@ -8,9 +8,24 @@ const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
 const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
 const RETALIATION_TIMELINE := "res://screens/story/timelines/retaliation.dtl"
+const CHAPTER_SEVEN_ONE := "res://screens/story/timelines/chapter_seven_one.dtl"
+const CHAPTER_SEVEN_TWO := "res://screens/story/timelines/chapter_seven_two.dtl"
+const TEXT_SIX_AND_CHAPTER_EIGHT := "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
+const CHAPTER_NINE := "res://screens/story/timelines/chapter_nine.dtl"
+@export var baseball_bat_texture: Texture2D
 const ClassroomBackground = preload("res://screens/story/scripts/classroom_background.gd")
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
+const DiaryShortcut = preload("res://screens/story/scripts/diary_shortcut.gd")
+const CHARACTER_PORTRAITS := {
+	"黄瑶": preload("res://screens/story/art/huang_yao.png"),
+	"陈洁": preload("res://screens/story/art/chen_jie.png"),
+	"路人A": preload("res://screens/story/art/passerby_a.png"),
+	"路人 A": preload("res://screens/story/art/passerby_a.png"),
+	"？？？": preload("res://screens/story/art/huang_yao.png"),
+}
+const EndingPlayer = preload("res://screens/story/scripts/ending_player.gd")
+const CorridorRun = preload("res://screens/story/scripts/corridor_run.gd")
 const CarBackground = preload("res://screens/story/scripts/car_background.gd")
 const DialogicStoryAdapter = preload("res://screens/story/scripts/dialogic_story_adapter.gd")
 const StoryControls = preload("res://screens/story/scripts/story_controls.gd")
@@ -45,10 +60,21 @@ var _chapter_five_playing := false
 var _chapter_six_playing := false
 var _retaliation_playing := false
 var _choices: VBoxContainer
+var _diary_progress := 0
+var _diary_access: DiaryShortcut
+var _diary_hidden_items: Array[Node] = []
+var _diary_buttons_visible := true
+var _note: TextureRect
+var _chapter_eight_playing := false
+var _corridor_run: CorridorRun
+var _inside_dorm := false
+var _chapter_nine_playing := false
+var _ending_open := false
+var _bat: TextureRect
 var _homework: MinigameSession
 
 func _process(delta: float) -> void:
-	if not text_box.visible or not _is_revealing() or %HistoryDialog.visible:
+	if not text_box.visible or not _is_revealing() or %HistoryDialog.visible or _diary_open:
 		return
 	_letter_elapsed += delta * _text_speed
 	var count := int(_letter_elapsed / LETTER_INTERVAL)
@@ -70,12 +96,19 @@ func _ready() -> void:
 	_story_adapter.fallzone_requested.connect(_enter_fallzone)
 	_story_adapter.timeline_finished.connect(_on_timeline_finished)
 	_story_adapter.branch_classroom_requested.connect(_return_to_classroom)
+	_story_adapter.diary_event_received.connect(_on_diary_event)
+	_story_adapter.dorm_corridor_requested.connect(_show_dorm_corridor)
 	_story_controls = StoryControls.new()
 	add_child(_story_controls)
 	_story_controls.setup(%SpeedButton, %HistoryButton, %HistoryDialog, %HistoryText, text_box)
 	_story_controls.set_speeds(SPEEDS)
 	_story_controls.speed_changed.connect(_set_speed)
 	_story_controls.history_requested.connect(_open_history)
+	_diary_access = DiaryShortcut.new()
+	add_child(_diary_access)
+	_diary_access.opened.connect(_begin_diary_presentation)
+	_diary_access.closed.connect(_restore_diary_presentation)
+	Dialogic.Inputs.dialogic_action_priority.connect(_block_history_advance)
 	confirm_name.pressed.connect(_confirm_player_name)
 	resized.connect(_layout_name_card)
 	_layout_name_card()
@@ -89,6 +122,8 @@ func _ready() -> void:
 	_story_adapter.start_timeline(INTRO_TIMELINE)
 
 func _align_portraits() -> void:
+	if is_instance_valid(_bat):
+		_bat.position = Vector2((size.x - _bat.size.x) * 0.5, text_box.position.y - _bat.size.y)
 	for portrait: TextureRect in [protagonist_portrait, other_portrait]:
 		# 按素材比例确定高度，避免居中缩放留下底部空隙。
 		if portrait.texture != null:
@@ -97,6 +132,21 @@ func _align_portraits() -> void:
 		portrait.position.y = text_box.position.y - portrait.size.y
 
 func _input(event: InputEvent) -> void:
+	if _diary_open or _diary_access.contains_pointer():
+		return
+	if _ending_open:
+		return
+	if is_instance_valid(_corridor_run):
+		return
+	if is_instance_valid(_note):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_note.queue_free()
+			_note = null
+			_diary_access.unlock()
+			text_box.show()
+			Dialogic.Inputs.handle_input()
+		get_viewport().set_input_as_handled()
+		return
 	if is_instance_valid(_choices):
 		# 选择阶段交给按钮处理，点击不推进已结束的时间线。
 		return
@@ -106,6 +156,7 @@ func _input(event: InputEvent) -> void:
 		_diary_pending = false
 		_diary_open = true
 		var diary := DiaryView.new()
+		_prepare_diary(diary)
 		diary.closed.connect(_start_chapter_four)
 		add_child(diary)
 		get_viewport().set_input_as_handled()
@@ -230,6 +281,14 @@ func _resume_in_classroom() -> void:
 	_story_adapter.start_timeline(CLASSROOM_TIMELINE)
 
 func _on_timeline_finished() -> void:
+	if _chapter_nine_playing:
+		_chapter_nine_playing = false
+		_show_ending_choices.call_deferred()
+		return
+	if _chapter_eight_playing:
+		_chapter_eight_playing = false
+		_start_corridor_run.call_deferred()
+		return
 	if _retaliation_playing:
 		_retaliation_playing = false
 		_show_death_ending.call_deferred()
@@ -265,6 +324,7 @@ func _set_speed(speed: float) -> void:
 
 func _start_chapter_four() -> void:
 	_diary_open = false
+	_diary_access.unlock()
 	_chapter_four_playing = true
 	_show_text_box()
 	# 等关闭按钮的本次输入结束，再开始新的时间线。
@@ -319,6 +379,8 @@ func _show_choices() -> void:
 		button.focus_entered.connect(_preview_choice.bind(preview))
 		if index == 1:
 			button.pressed.connect(_choose_retaliation)
+		else:
+			button.pressed.connect(_choose_ignore)
 		_choices.add_child(button)
 
 func _preview_choice(words: String) -> void:
@@ -331,6 +393,204 @@ func _choose_retaliation() -> void:
 	_choices = null
 	_retaliation_playing = true
 	_story_adapter.start_timeline.call_deferred(RETALIATION_TIMELINE)
+
+func _choose_ignore() -> void:
+	_choices.hide()
+	_choices.queue_free()
+	_choices = null
+	_story_adapter.start_timeline.call_deferred(CHAPTER_SEVEN_ONE)
+
+func _on_diary_event(event: String) -> void:
+	match event:
+		"note_show":
+			_diary_access.hide()
+			text_box.hide()
+			speaker.hide()
+			protagonist_portrait.hide()
+			other_portrait.hide()
+			_note = TextureRect.new()
+			_note.name = "DormNote"
+			_note.z_index = 50
+			_note.texture = load("res://screens/story/art/dorm_note.png")
+			_note.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			_note.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_note)
+			_note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		"diary_second", "diary_third":
+			_diary_open = true
+			_diary_access.hide()
+			# 线索只在幕七实际打开日记时写入，此前回看不泄露后续内容。
+			_diary_progress = 1 if event == "diary_second" else 2
+			_diary_access.unlocked_updates = _diary_progress
+			var diary := DiaryView.new()
+			diary.unlocked_updates = _diary_progress
+			diary.open_latest = true
+			_prepare_diary(diary)
+			if event == "diary_second":
+				diary.animate_progress_two = true
+				diary.text_speed = _text_speed
+				diary.interruption_requested.connect(_show_diary_interruption)
+				diary.interruption_advanced.connect(_hide_diary_interruption)
+				diary.closed.connect(_start_chapter_seven_two)
+			else:
+				diary.closed.connect(_start_text_six)
+			add_child(diary)
+
+func _prepare_diary(diary: DiaryView) -> void:
+	diary.bottom_margin = size.y - minf(text_box.position.y, speaker.position.y)
+	_begin_diary_presentation()
+	diary.closed.connect(_restore_diary_presentation)
+
+func _begin_diary_presentation() -> void:
+	_diary_open = true
+	_diary_buttons_visible = text_box.get_node("ButtonContainer").visible
+	_diary_hidden_items.clear()
+	# 阅读时保留背景，其他剧情界面在关闭后按原可见状态恢复。
+	for item in get_children():
+		if item is EndingPlayer:
+			for foreground in item._root.get_children():
+				if foreground != item._background and foreground.visible:
+					_diary_hidden_items.append(foreground)
+					foreground.hide()
+			continue
+		if (item is CanvasItem or item is CanvasLayer) and not "Background" in item.name and item.visible:
+			_diary_hidden_items.append(item)
+			item.hide()
+	if is_instance_valid(_homework):
+		for path in ["World/Teacher", "World/PlayerDesk", "HUD"]:
+			var foreground := _homework.get_node(path)
+			if foreground.visible:
+				_diary_hidden_items.append(foreground)
+				foreground.hide()
+
+func _restore_diary_presentation() -> void:
+	_hide_diary_interruption()
+	text_box.get_node("ButtonContainer").visible = _diary_buttons_visible
+	for item in _diary_hidden_items:
+		if is_instance_valid(item):
+			item.show()
+	_diary_hidden_items.clear()
+	_diary_open = false
+
+func _show_diary_interruption() -> void:
+	_show_line("陈洁", "*/*///%￥#~，？")
+	line.visible_characters = -1
+	text_box.get_node("ButtonContainer").hide()
+	protagonist_portrait.hide()
+	other_portrait.hide()
+	text_box.show()
+
+func _hide_diary_interruption() -> void:
+	text_box.hide()
+	speaker.hide()
+
+func _start_chapter_seven_two() -> void:
+	_diary_open = false
+	_diary_access.unlock()
+	_story_adapter.start_timeline.call_deferred(CHAPTER_SEVEN_TWO)
+
+func _start_text_six() -> void:
+	_diary_open = false
+	_diary_access.unlock()
+	_show_text_box()
+	# 关闭按钮本次输入处理完毕后，再播放文本6和幕八。
+	_story_adapter.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT)
+
+func _show_dorm_corridor() -> void:
+	_chapter_eight_playing = true
+	$ClassroomBackground.hide()
+	var background := TextureRect.new()
+	background.name = "DormCorridorBackground"
+	background.texture = load("res://screens/story/art/dorm_corridor.png")
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	move_child(background, 0)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _start_corridor_run() -> void:
+	_story_finished = true
+	text_box.hide()
+	speaker.hide()
+	protagonist_portrait.hide()
+	other_portrait.hide()
+	_corridor_run = CorridorRun.new()
+	_corridor_run.background = $DormCorridorBackground
+	_corridor_run.retry_requested.connect(_retry_chapter_eight)
+	_corridor_run.room_entered.connect(_start_chapter_nine, CONNECT_DEFERRED)
+	add_child(_corridor_run)
+
+func _start_chapter_nine() -> void:
+	_corridor_run.queue_free()
+	_corridor_run = null
+	_inside_dorm = true
+	_story_finished = false
+	_show_text_box()
+	_chapter_nine_playing = true
+	_story_adapter.start_timeline(CHAPTER_NINE)
+
+func _show_ending_choices() -> void:
+	text_box.hide()
+	speaker.hide()
+	_choices = VBoxContainer.new()
+	_choices.name = "EndingChoices"
+	_choices.z_index = 10
+	_choices.add_theme_constant_override("separation", 14)
+	add_child(_choices)
+	_choices.position = Vector2((size.x - 280) * 0.5, _bat.position.y + _bat.size.y + 12)
+	for use_bat in [true, false]:
+		var button := Button.new()
+		button.text = "使用" if use_bat else "不使用"
+		button.custom_minimum_size = Vector2(280, 65)
+		button.add_theme_font_size_override("font_size", 30)
+		_choices.add_child(button)
+		button.pressed.connect(_play_ending.bind(use_bat))
+
+func _play_ending(use_bat: bool) -> void:
+	if _ending_open:
+		return
+	_ending_open = true
+	_choices.hide()
+	_choices.queue_free()
+	_choices = null
+	_bat.hide()
+	var player := EndingPlayer.new()
+	player.ending = "genius" if use_bat else "ordinary"
+	player.text_speed = _text_speed
+	player.line_shown.connect(func(who: String, words: String): _history.append("%s：%s" % [who, words] if not who.is_empty() else words))
+	player.finished.connect(func(): get_tree().change_scene_to_file("res://screens/start/scenes/start_screen.tscn"))
+	add_child(player)
+
+func _show_baseball_bat() -> void:
+	_bat = TextureRect.new()
+	_bat.name = "BaseballBat"
+	_bat.texture = baseball_bat_texture
+	_bat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_bat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bat.size = Vector2(220, 420)
+	if baseball_bat_texture != null:
+		var texture_size := baseball_bat_texture.get_size()
+		_bat.size.x = _bat.size.y * texture_size.x / texture_size.y
+	add_child(_bat)
+	if baseball_bat_texture == null:
+		# 简单棍形供物品出现时使用，正式素材可直接替换纹理。
+		var shape := Polygon2D.new()
+		shape.polygon = PackedVector2Array([Vector2(90, 420), Vector2(130, 420), Vector2(121, 260), Vector2(145, 80), Vector2(140, 25), Vector2(125, 5), Vector2(95, 5), Vector2(80, 25), Vector2(75, 80), Vector2(99, 260)])
+		shape.color = Color("ba8e59")
+		_bat.add_child(shape)
+	_align_portraits()
+
+func _retry_chapter_eight() -> void:
+	_corridor_run.queue_free()
+	_corridor_run = null
+	_story_finished = false
+	_chapter_eight_playing = true
+	_show_text_box()
+	# 从幕八标签重播，不重复教室内的文本6。
+	Dialogic.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT, "chapter_eight")
 
 func _return_to_classroom() -> void:
 	$CafeteriaBackground.hide()
@@ -358,7 +618,13 @@ func _show_death_ending() -> void:
 func _open_history() -> void:
 	_story_controls.update_history(_history)
 
+func _block_history_advance() -> void:
+	if %HistoryDialog.visible or _diary_open or is_instance_valid(_note) or _diary_access.contains_pointer():
+		Dialogic.Inputs.action_was_consumed = true
+
 func _show_line(who: String, words: String, record_history: bool = true) -> void:
+	if _inside_dorm and words.begins_with("（——这根可以彻底改变") and not is_instance_valid(_bat):
+		_show_baseball_bat()
 	words = words.replace("{player_name}", player_name)
 	speaker.text = who
 	line.text = words
@@ -369,6 +635,8 @@ func _show_line(who: String, words: String, record_history: bool = true) -> void
 	var has_speaker := not who.is_empty()
 	speaker.visible = has_speaker
 	speaker.visible = has_speaker
-	# 未配置素材时不显示立绘；父母仅通过台词呈现。
-	protagonist_portrait.visible = who == "你" and protagonist_portrait.texture != null
-	other_portrait.visible = has_speaker and who not in ["你", "父亲", "母亲"] and other_portrait.texture != null
+	other_portrait.texture = CHARACTER_PORTRAITS.get(who)
+	_align_portraits()
+	# 父母仅通过台词呈现；宿舍内延续不显示人物的规则。
+	protagonist_portrait.visible = not _inside_dorm and who == "你" and protagonist_portrait.texture != null
+	other_portrait.visible = not _inside_dorm and has_speaker and who not in ["你", "父亲", "母亲"] and other_portrait.texture != null

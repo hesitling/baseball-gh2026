@@ -2,10 +2,24 @@ extends CanvasLayer
 ## 日记阅读器独立管理翻页和关闭，不依赖剧情框架。
 
 signal closed
+signal interruption_requested
+signal interruption_advanced
 @export var background_texture: Texture2D
 
 var page_index := 0
 var pages: Array = []
+var unlocked_updates := 0
+var open_latest := false
+var animate_progress_two := false
+var bottom_margin := 330.0
+var text_speed := 1.0
+var _paper: ColorRect
+var _close_button: Button
+var _navigation: HBoxContainer
+var _reveal_elapsed := 0.0
+var _reveal_stage := 0
+var _first_part := ""
+var _second_part := ""
 var _title: Label
 var _body: Label
 var _counter: Label
@@ -16,10 +30,21 @@ var _notice_tween: Tween
 func _ready() -> void:
 	layer = 100
 	pages = JSON.parse_string(FileAccess.get_file_as_string("res://screens/story/resources/diary_chapter_one.json"))
+	var updates: Array = JSON.parse_string(FileAccess.get_file_as_string("res://screens/story/resources/diary_updates.json"))
+	for index in range(mini(unlocked_updates, updates.size())):
+		pages.append(updates[index])
+	if open_latest:
+		page_index = pages.size() - 1
+	var surface := Control.new()
+	add_child(surface)
+	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	surface.gui_input.connect(_surface_input)
 	var paper := ColorRect.new()
+	_paper = paper
 	paper.color = Color("f3ead3")
-	add_child(paper)
-	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	surface.add_child(paper)
+	surface.resized.connect(_layout_window)
+	_layout_window()
 	if background_texture != null:
 		var background := TextureRect.new()
 		background.texture = background_texture
@@ -37,6 +62,7 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 20)
 	margin.add_child(layout)
 	var close_button := Button.new()
+	_close_button = close_button
 	close_button.text = "合上日记本"
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	close_button.add_theme_font_size_override("font_size", 28)
@@ -60,6 +86,7 @@ func _ready() -> void:
 	_notice.custom_minimum_size.y = 40
 	layout.add_child(_notice)
 	var navigation := HBoxContainer.new()
+	_navigation = navigation
 	layout.add_child(navigation)
 	var previous := Button.new()
 	previous.text = "上一页"
@@ -76,6 +103,50 @@ func _ready() -> void:
 	next.pressed.connect(_turn_page.bind(1))
 	navigation.add_child(next)
 	_render_page()
+	if animate_progress_two:
+		_close_button.hide()
+		_navigation.hide()
+		_notice.hide()
+		var body: String = pages[page_index].body
+		var split := body.find("不管了，再怎么样")
+		_first_part = body.substr(0, split)
+		_second_part = body
+		_body.text = _first_part
+		_body.visible_characters = 0
+		_reveal_stage = 1
+
+func _layout_window() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var width := minf(1200.0, viewport_size.x - 80.0)
+	_paper.position = Vector2((viewport_size.x - width) * 0.5, 24)
+	_paper.size = Vector2(width, maxf(120, viewport_size.y - bottom_margin - 40))
+
+func _process(delta: float) -> void:
+	if _reveal_stage not in [1, 3]:
+		return
+	_reveal_elapsed += delta * text_speed
+	var count := int(_reveal_elapsed / 0.04)
+	if count == 0:
+		return
+	_reveal_elapsed -= count * 0.04
+	_body.visible_characters = mini(_body.visible_characters + count, _body.get_total_character_count())
+	if _body.visible_characters == _body.get_total_character_count():
+		if _reveal_stage == 1:
+			_reveal_stage = 2
+			interruption_requested.emit()
+		else:
+			_reveal_stage = 4
+			_close()
+
+func _surface_input(event: InputEvent) -> void:
+	if _reveal_stage == 2 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.position.y >= get_viewport().get_visible_rect().size.y - bottom_margin:
+			interruption_advanced.emit()
+			_body.text = _second_part
+			_body.visible_characters = _first_part.length()
+			_reveal_elapsed = 0.0
+			_reveal_stage = 3
+			get_viewport().set_input_as_handled()
 
 func _make_label(font_size: int) -> Label:
 	var label := Label.new()
