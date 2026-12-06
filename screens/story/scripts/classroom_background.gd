@@ -1,7 +1,7 @@
 extends Control
 ## 教室背景；在 Inspector 设置 classroom_texture 可替换为正式素材。
 
-@export var classroom_texture: Texture2D
+@export var classroom_texture: Texture2D = preload("res://screens/story/art/classroom.png")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
