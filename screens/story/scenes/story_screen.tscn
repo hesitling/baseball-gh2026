@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://di0q5pw2iakxm" path="res://screens/story/art/protagonist.png" id="3_portrait"]
 
+[ext_resource type="Texture2D" path="res://screens/story/art/name_card.png" id="4_name_card"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_text"]
 bg_color = Color(0.32, 0.32, 0.33, 0.92)
 corner_radius_top_left = 18
@@ -18,21 +20,13 @@ font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans CN", "Micros
 font_weight = 700
 subpixel_positioning = 0
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_name_card"]
-bg_color = Color(0.99, 0.97, 0.89, 0.98)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.08, 0.07, 0.06, 1)
+[sub_resource type="AtlasTexture" id="Texture_name_card"]
+atlas = ExtResource("4_name_card")
+region = Rect2(850, 566, 3474, 2128)
+filter_clip = true
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_portrait"]
-bg_color = Color(0.73, 0.82, 0.82, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.12, 0.11, 0.1, 1)
+[sub_resource type="StyleBoxTexture" id="StyleBox_name_card"]
+texture = SubResource("Texture_name_card")
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_mother_prompt"]
 bg_color = Color(0.18, 0.65, 0.87, 0)
@@ -41,6 +35,11 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.21, 0.67, 0.87, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_name_input"]
+bg_color = Color(1, 1, 1, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
 
 [node name="StoryScreen" type="Control" unique_id=252784223]
 layout_mode = 3
@@ -98,7 +97,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
 theme_override_fonts/font = SubResource("SystemFont_bold")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 45
 text = "闺女！"
 horizontal_alignment = 0
 vertical_alignment = 1
@@ -140,13 +139,13 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -210.0
+offset_left = -267.0
 offset_top = 20.0
 offset_right = -20.0
 offset_bottom = 70.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 36
 
 [node name="IntroLine" type="Label" parent="." unique_id=2147412587]
 unique_name_in_owner = true
@@ -184,7 +183,7 @@ offset_right = -600.0
 offset_bottom = -282.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.5, 0.8, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 38
 
 [node name="ProtagonistPortrait" type="TextureRect" parent="." unique_id=678065646]
@@ -215,22 +214,50 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HistoryDialog" type="AcceptDialog" parent="." unique_id=884177700]
+[node name="HistoryDialog" type="Control" parent="."]
 unique_name_in_owner = true
-title = "剧情回顾"
-ok_button_text = "关闭"
+visible = false
+z_index = 100
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="HistoryScroll" type="ScrollContainer" parent="HistoryDialog"]
-custom_minimum_size = Vector2(820, 460)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 2
 horizontal_scroll_mode = 0
 
-[node name="HistoryText" type="Label" parent="HistoryDialog/HistoryScroll" unique_id=789685495]
+[node name="HistoryText" type="Label" parent="HistoryDialog/HistoryScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 45
 text = "暂无已播放对话"
 autowrap_mode = 2
+
+[node name="Close" type="Button" parent="HistoryDialog"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -52.0
+offset_right = 30.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 21
+text = "关闭"
 
 [node name="NameCard" type="Panel" parent="." unique_id=1842500123]
 unique_name_in_owner = true
@@ -243,104 +270,40 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -500.0
-offset_top = -245.0
+offset_top = -306.275
 offset_right = 500.0
-offset_bottom = 245.0
+offset_bottom = 306.275
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1.5, 1.5)
-pivot_offset = Vector2(500, 245)
+pivot_offset = Vector2(500, 306.275)
 theme_override_styles/panel = SubResource("StyleBox_name_card")
-
-[node name="PortraitFrame" type="Panel" parent="NameCard" unique_id=1831305230]
-layout_mode = 0
-offset_left = 36.0
-offset_top = 42.0
-offset_right = 300.0
-offset_bottom = 448.0
-theme_override_styles/panel = SubResource("StyleBox_portrait")
-
-[node name="Portrait" type="TextureRect" parent="NameCard/PortraitFrame" unique_id=1831305231]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_portrait")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="SchoolName" type="Label" parent="NameCard" unique_id=1831305232]
-layout_mode = 0
-offset_left = 340.0
-offset_top = 38.0
-offset_right = 965.0
-offset_bottom = 100.0
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_font_sizes/font_size = 38
-text = "××市 第×中学"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="NameLabel" type="Label" parent="NameCard" unique_id=1831305233]
-layout_mode = 0
-offset_left = 338.0
-offset_top = 150.0
-offset_right = 440.0
-offset_bottom = 210.0
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_font_sizes/font_size = 30
-text = "姓名"
-vertical_alignment = 1
 
 [node name="NameInput" type="LineEdit" parent="NameCard" unique_id=1831305234]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 430.0
-offset_top = 145.0
-offset_right = 775.0
-offset_bottom = 210.0
+offset_left = 550.0
+offset_top = 159.0
+offset_right = 820.0
+offset_bottom = 214.0
 theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.1, 0.09, 0.08, 0.55)
 theme_override_font_sizes/font_size = 30
 placeholder_text = "输入昵称"
+theme_override_colors/caret_color = Color(0.1, 0.09, 0.08, 1)
+theme_override_styles/normal = SubResource("StyleBox_name_input")
 caret_blink = true
 caret_blink_interval = 0.5
 
 [node name="ConfirmName" type="Button" parent="NameCard" unique_id=1831305235]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 790.0
-offset_top = 148.0
-offset_right = 956.0
-offset_bottom = 208.0
+offset_left = 837.0
+offset_top = 159.0
+offset_right = 970.0
+offset_bottom = 214.0
 theme_override_font_sizes/font_size = 28
 text = "确定"
-
-[node name="ClassName" type="Label" parent="NameCard" unique_id=1831305236]
-layout_mode = 0
-offset_left = 354.0
-offset_top = 250.0
-offset_right = 950.0
-offset_bottom = 310.0
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_font_sizes/font_size = 32
-text = "班级： 高三 22 班"
-vertical_alignment = 1
-
-[node name="Motto" type="Label" parent="NameCard" unique_id=1831305237]
-layout_mode = 0
-offset_left = 338.0
-offset_top = 365.0
-offset_right = 970.0
-offset_bottom = 430.0
-theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
-theme_override_font_sizes/font_size = 31
-text = "守正出新 · 志行高远"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="MotherPrompt" type="Panel" parent="." unique_id=1831305238]
 unique_name_in_owner = true
@@ -373,7 +336,7 @@ offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 48
 text = "母亲：一天到晚丢三落四，不知道你怎么上的学"
 horizontal_alignment = 1
 vertical_alignment = 1
