@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dxb7i0jfbv0mx" path="res://screens/start/scripts/start_screen.gd" id="1"]
 [ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
 [ext_resource type="Script" uid="uid://b7tm3o3555yqf" path="res://screens/start/scripts/dialogue_cycle.gd" id="3"]
+[ext_resource type="Texture2D" path="res://screens/start/art/title.png" id="4_title"]
 
 [node name="StartScreen" type="Control" unique_id=689610621]
 layout_mode = 3
@@ -31,20 +32,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -190.0
-offset_right = 360.0
+offset_left = -468.0
+offset_top = -290.0
+offset_right = 468.0
 offset_bottom = 120.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 42
 
-[node name="Title" type="Label" parent="StartPrompt" unique_id=1856018416]
+[node name="Title" type="TextureRect" parent="StartPrompt" unique_id=1856018416]
+custom_minimum_size = Vector2(936, 468)
 layout_mode = 2
-theme_override_font_sizes/font_size = 88
-text = "棒 球 棍"
-horizontal_alignment = 1
+mouse_filter = 2
+texture = ExtResource("4_title")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Hint" type="Label" parent="StartPrompt" unique_id=549652832]
 layout_mode = 2

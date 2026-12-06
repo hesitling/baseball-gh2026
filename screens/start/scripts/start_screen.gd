@@ -9,6 +9,11 @@ var _starting := false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	exit_dialog.min_size = Vector2i(598, 260)
+	exit_dialog.get_label().add_theme_font_size_override("font_size", 24)
+	exit_dialog.get_ok_button().add_theme_font_size_override("font_size", 24)
+	exit_dialog.get_cancel_button().add_theme_font_size_override("font_size", 24)
+	exit_dialog.add_theme_font_size_override("title_font_size", 24)
 	exit_dialog.confirmed.connect(_quit_game)
 	exit_dialog.visibility_changed.connect(_pause_dialogue)
 
@@ -31,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _request_exit() -> void:
 	if not _starting:
-		exit_dialog.popup_centered(Vector2i(460, 200))
+		exit_dialog.popup_centered(Vector2i(598, 260))
 
 func _pause_dialogue() -> void:
 	dialogue_cycle.set_process(not exit_dialog.visible)
