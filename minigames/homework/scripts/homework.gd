@@ -6,6 +6,7 @@ const RoundState = preload("res://minigames/homework/scripts/homework_round_stat
 const Presenter = preload("res://minigames/homework/scripts/homework_presenter.gd")
 const Action = RoundState.Action
 const Result = RoundState.Result
+const DEATH_MESSAGE_SECONDS := 3.0
 
 @export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
@@ -25,8 +26,12 @@ var held_keys: Dictionary = {}
 @onready var teacher = $World/Teacher
 @onready var camera = $PlayerCamera
 @onready var hud = $HUD/Interface
+@onready var player_desk: Node2D = $World/PlayerDesk
 @onready var writing_ink = $World/PlayerDesk/WritingInk
 @onready var hand = $World/PlayerDesk/WritingHand
+
+var _teacher_home_position := Vector2.ZERO
+var _desk_home_position := Vector2.ZERO
 
 
 func _enter_tree() -> void:
@@ -39,11 +44,27 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_teacher_home_position = teacher.position
+	_desk_home_position = player_desk.position
+	get_viewport().size_changed.connect(_sync_foreground_to_viewport_center)
+	_sync_foreground_to_viewport_center()
 	teacher.state_changed.connect(_on_teacher_state_changed)
 	_presenter.setup(hud)
 	_presenter.configure(config.target_seconds)
 	_presenter.set_paused(not focused)
 	_restart()
+
+
+func _sync_foreground_to_viewport_center() -> void:
+	# 视口扩展时按缩放比例移动前景，避免内容向画面边缘偏移。
+	var base_size := Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height")
+	)
+	var screen_offset := (get_viewport().get_visible_rect().size - base_size) * 0.5
+	var world_offset: Vector2 = screen_offset / camera.zoom
+	teacher.position = _teacher_home_position + world_offset
+	player_desk.position = _desk_home_position + world_offset
 
 
 func _restart() -> void:
@@ -91,7 +112,7 @@ func _input(event: InputEvent) -> void:
 		return
 	held_keys[key] = true
 	if result != Result.PLAYING:
-		if key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= config.restart_delay:
+		if result == Result.WON and key in [KEY_ENTER, KEY_KP_ENTER] and result_age >= config.restart_delay:
 			_restart()
 		return
 	if key == KEY_W:
@@ -112,6 +133,9 @@ func _process(delta: float) -> void:
 		_advance_game(delta)
 	else:
 		result_age += delta
+		if result == Result.CAUGHT and result_age >= DEATH_MESSAGE_SECONDS:
+			_restart()
+			return
 	_update_view(delta)
 
 

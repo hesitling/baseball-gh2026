@@ -27,6 +27,11 @@ func _key(game: Node, code: Key, pressed: bool) -> void:
 
 
 func _run() -> void:
+	# 无头窗口默认是正方形，使用项目视口尺寸检查画面边界。
+	root.size = Vector2i(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height")
+	)
 	var config = DefaultConfig.duplicate(true)
 	config.target_seconds = 1.5
 	config.restart_delay = 0.9
@@ -51,6 +56,7 @@ func _run() -> void:
 	var other = Scene.instantiate()
 	root.add_child(other)
 	other.set_process(false)
+	other.camera.make_current()
 
 	for component in [game.teacher, game.camera, game.hud, game.writing_ink, game.hand]:
 		_check(component.config == config, "所有组件应在 ready 前收到主场景配置")
@@ -162,6 +168,94 @@ func _run() -> void:
 	_check(other.writing_ink.ink_material.get_shader_parameter("row_count") == 8.0
 		and is_zero_approx(other.writing_ink.ink_material.get_shader_parameter("progress")),
 		"另一个实例的笔迹参数不应受自定义规则影响")
+
+	# World 应使用相机世界坐标，抬头只改变相机，不直接改写老师或桌面位置。
+	var desk: Node2D = other.get_node("World/PlayerDesk")
+	var desk_rest := desk.position
+	var teacher_rest: Vector2 = other.teacher.position
+	_check(other.get_node("World") is Node2D, "游戏世界应使用相机可见的 Node2D")
+	var book: Sprite2D = desk.get_node("ExerciseBook")
+	var hand_sprite: Sprite2D = desk.get_node("WritingHand")
+	var teacher_sprite: Sprite2D = other.teacher.get_node("Back")
+	_check(other.camera.zoom.is_equal_approx(Vector2(1, 2)), "相机应保持背景全宽并只显示一半高度")
+	var background_image: Control = other.get_node("World/ClassroomBackground/Image")
+	other.camera.force_update_scroll()
+	for sprite_path in [
+		"World/PlayerDesk/ReferenceBook",
+		"World/PlayerDesk/ExerciseBook",
+		"World/PlayerDesk/WritingHand",
+		"World/Teacher/Back",
+		"World/Teacher/Front",
+	]:
+		var sprite: Sprite2D = other.get_node(sprite_path)
+		var displayed_scale := sprite.get_global_transform_with_canvas().get_scale()
+		_check(is_equal_approx(displayed_scale.x, displayed_scale.y),
+			"相机画面中的图片应保持原始宽高比例：%s" % sprite_path)
+	var initial_hand_offset := (hand_sprite.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin)
+	var initial_book_offset := (book.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin)
+	var initial_teacher_offset := (teacher_sprite.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin)
+	var viewport_rect := other.get_viewport().get_visible_rect()
+	var initial_book_rect := book.get_global_transform_with_canvas() * book.get_rect()
+	var initial_hand_rect := hand_sprite.get_global_transform_with_canvas() * hand_sprite.get_rect()
+	_check(viewport_rect.intersects(initial_book_rect) and viewport_rect.intersects(initial_hand_rect),
+		"下方初始视角应能看到作业本和手部")
+	var book_rest_screen_y: float = (book.get_global_transform_with_canvas()
+		* book.get_rect().get_center()).y
+	var teacher_rest_screen_y: float = (teacher_sprite.get_global_transform_with_canvas()
+		* teacher_sprite.get_rect().get_center()).y
+	other.camera.update_view(0.5 / other.config.look_speed, true, false, 0.0)
+	other.camera.force_update_scroll()
+	_check(other.camera.position.y < other.camera.rest_position.y,
+		"抬头应通过向上移动相机改变视野")
+	_check(desk.position.is_equal_approx(desk_rest)
+		and other.teacher.position.is_equal_approx(teacher_rest),
+		"相机抬头时不应手动移动桌面或老师")
+	_check((book.get_global_transform_with_canvas() * book.get_rect().get_center()).y > book_rest_screen_y
+		and (teacher_sprite.get_global_transform_with_canvas() * teacher_sprite.get_rect().get_center()).y > teacher_rest_screen_y,
+		"相机向上移动后桌面应向下退出视野，老师应从黑板上方进入视野")
+	other.camera.update_view(1.0, true, false, 0.0)
+	other.camera.force_update_scroll()
+	var teacher_rect := teacher_sprite.get_global_transform_with_canvas() * teacher_sprite.get_rect()
+	_check(viewport_rect.intersects(teacher_rect), "抬头时老师应进入视野")
+	_check((hand_sprite.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin).is_equal_approx(initial_hand_offset)
+		and (book.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin).is_equal_approx(initial_book_offset)
+		and (teacher_sprite.get_global_transform_with_canvas().origin
+		- background_image.get_global_transform_with_canvas().origin).is_equal_approx(initial_teacher_offset),
+		"相机移动时老师、手部和作业本应保持相对背景的位置")
+	other.camera.update_view(1.0, false, false, 0.0)
+	_check(desk.position.is_equal_approx(desk_rest), "松开抬头后桌面应回到原位")
+	other.camera.update_view(1.0, true, false, 0.0)
+	other.camera.reset()
+	_check(desk.position.is_equal_approx(desk_rest)
+		and other.teacher.position.is_equal_approx(teacher_rest), "重开不应改写桌面或老师位置")
+	var teacher_screen_x := teacher_sprite.get_global_transform_with_canvas().origin.x
+	var book_screen_x := book.get_global_transform_with_canvas().origin.x
+	root.size = Vector2i(2040, 1080)
+	other.camera._sync_horizontal_center()
+	other._sync_foreground_to_viewport_center()
+	other.camera.force_update_scroll()
+	_check(is_equal_approx(other.camera.position.x, 1020.0), "视口变宽时相机应跟随新的水平中心")
+	_check(is_equal_approx(teacher_sprite.get_global_transform_with_canvas().origin.x, teacher_screen_x + 100.0)
+		and is_equal_approx(book.get_global_transform_with_canvas().origin.x, book_screen_x + 100.0),
+		"视口变宽时老师和作业本应相对画面中心保持位置")
+	root.size = Vector2i(1840, 1080)
+	other.camera._sync_horizontal_center()
+	other._sync_foreground_to_viewport_center()
+	var teacher_screen_y := teacher_sprite.get_global_transform_with_canvas().origin.y
+	var book_screen_y := book.get_global_transform_with_canvas().origin.y
+	root.size = Vector2i(1840, 1280)
+	other.camera._sync_horizontal_center()
+	other._sync_foreground_to_viewport_center()
+	other.camera.force_update_scroll()
+	_check(is_equal_approx(teacher_sprite.get_global_transform_with_canvas().origin.y, teacher_screen_y + 200.0)
+		and is_equal_approx(book.get_global_transform_with_canvas().origin.y, book_screen_y + 200.0),
+		"视口增高时老师和作业本应保持相对画面中心的位置")
+	root.size = Vector2i(1840, 1080)
 
 	game.free()
 	other.free()

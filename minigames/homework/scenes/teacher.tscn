@@ -16,14 +16,14 @@ script = ExtResource("2")
 
 [node name="Back" type="Sprite2D" parent="." unique_id=1975208283]
 position = Vector2(1501, 159.99998)
-scale = Vector2(0.21375, 0.21375)
+scale = Vector2(0.21375, 0.106875)
 texture = ExtResource("3_back")
 centered = false
 
 [node name="Front" type="Sprite2D" parent="." unique_id=589475858]
 visible = false
-position = Vector2(918, 180)
-scale = Vector2(0.89205, 0.89205)
+position = Vector2(1501, 160)
+scale = Vector2(0.89205, 0.446025)
 texture = ExtResource("4_front")
 centered = false
 

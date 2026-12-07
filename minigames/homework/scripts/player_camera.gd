@@ -11,6 +11,17 @@ var look_amount := 0.0
 @onready var rest_position := position
 
 
+func _ready() -> void:
+	get_viewport().size_changed.connect(_sync_horizontal_center)
+	_sync_horizontal_center()
+
+
+func _sync_horizontal_center() -> void:
+	# 横向视野随窗口扩展，保持相机中心与背景视口中心对齐。
+	rest_position.x = get_viewport().get_visible_rect().size.x * 0.5
+	position.x = rest_position.x + config.look_offset.x * smoothstep(0.0, 1.0, look_amount)
+
+
 func reset() -> void:
 	look_amount = 0.0
 	position = rest_position

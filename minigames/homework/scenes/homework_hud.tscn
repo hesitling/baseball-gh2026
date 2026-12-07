@@ -49,9 +49,9 @@ script = ExtResource("5_hud")
 [node name="ProgressPanel" type="Panel" parent="." unique_id=2071441312]
 layout_mode = 0
 offset_left = 25.0
-offset_top = 64.0
+offset_top = 90.0
 offset_right = 461.0
-offset_bottom = 190.0
+offset_bottom = 216.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("ProgressFrame")
 
@@ -59,7 +59,7 @@ theme_override_styles/panel = SubResource("ProgressFrame")
 layout_mode = 0
 offset_top = -36.0
 offset_right = 227.0
-theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
 text = "抄写进度"
 vertical_alignment = 1
@@ -70,7 +70,7 @@ layout_mode = 0
 offset_left = 255.0
 offset_top = -36.0
 offset_right = 425.0
-theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 
