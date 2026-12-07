@@ -12,7 +12,7 @@ const CHAPTER_SEVEN_ONE := "res://screens/story/timelines/chapter_seven_one.dtl"
 const CHAPTER_SEVEN_TWO := "res://screens/story/timelines/chapter_seven_two.dtl"
 const TEXT_SIX_AND_CHAPTER_EIGHT := "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
 const CHAPTER_NINE := "res://screens/story/timelines/chapter_nine.dtl"
-@export var baseball_bat_texture: Texture2D
+@export var baseball_bat_texture: Texture2D = preload("res://screens/story/art/baseball_bat.png")
 const ClassroomBackground = preload("res://screens/story/scripts/classroom_background.gd")
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
@@ -570,7 +570,7 @@ func _show_baseball_bat() -> void:
 	_bat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_bat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bat.size = Vector2(220, 420)
+	_bat.size = Vector2(264, 504)
 	if baseball_bat_texture != null:
 		var texture_size := baseball_bat_texture.get_size()
 		_bat.size.x = _bat.size.y * texture_size.x / texture_size.y

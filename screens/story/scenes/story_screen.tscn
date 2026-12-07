@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://dycjxtr7fpx7q" path="res://screens/story/scripts/story_controller.gd" id="1"]
 [ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://di0q5pw2iakxm" path="res://screens/story/art/protagonist.png" id="3_portrait"]
+[ext_resource type="Texture2D" uid="uid://buhx230867pwr" path="res://screens/story/art/name_card.png" id="4_name_card"]
 
-[ext_resource type="Texture2D" path="res://screens/story/art/name_card.png" id="4_name_card"]
+[ext_resource type="FontFile" path="res://assets/fonts/SourceHanSansCN-Regular.otf" id="ChineseFont"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_text"]
 bg_color = Color(0.32, 0.32, 0.33, 0.92)
@@ -15,10 +16,6 @@ corner_radius_bottom_left = 18
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 12
 
-[sub_resource type="SystemFont" id="SystemFont_bold"]
-font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans CN", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei", "sans-serif")
-font_weight = 700
-subpixel_positioning = 0
 
 [sub_resource type="AtlasTexture" id="Texture_name_card"]
 atlas = ExtResource("4_name_card")
@@ -28,6 +25,11 @@ filter_clip = true
 [sub_resource type="StyleBoxTexture" id="StyleBox_name_card"]
 texture = SubResource("Texture_name_card")
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_name_input"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(1, 1, 1, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBox_mother_prompt"]
 bg_color = Color(0.18, 0.65, 0.87, 0)
 border_width_left = 3
@@ -35,11 +37,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.21, 0.67, 0.87, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_name_input"]
-bg_color = Color(1, 1, 1, 1)
-content_margin_left = 12.0
-content_margin_right = 12.0
 
 [node name="StoryScreen" type="Control" unique_id=252784223]
 layout_mode = 3
@@ -96,10 +93,9 @@ offset_right = -28.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
-theme_override_fonts/font = SubResource("SystemFont_bold")
+theme_override_fonts/font = ExtResource("ChineseFont")
 theme_override_font_sizes/font_size = 45
 text = "闺女！"
-horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 2
 
@@ -163,7 +159,7 @@ offset_bottom = 100.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.9, 0.1, 0.12, 1)
-theme_override_fonts/font = SubResource("SystemFont_bold")
+theme_override_fonts/font = ExtResource("ChineseFont")
 theme_override_font_sizes/font_size = 92
 text = "闺女！"
 horizontal_alignment = 1
@@ -184,7 +180,7 @@ offset_bottom = -282.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 46
 
 [node name="ProtagonistPortrait" type="TextureRect" parent="." unique_id=678065646]
 unique_name_in_owner = true
@@ -214,7 +210,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HistoryDialog" type="Control" parent="."]
+[node name="HistoryDialog" type="Control" parent="." unique_id=829667327]
 unique_name_in_owner = true
 visible = false
 z_index = 100
@@ -225,7 +221,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HistoryScroll" type="ScrollContainer" parent="HistoryDialog"]
+[node name="HistoryScroll" type="ScrollContainer" parent="HistoryDialog" unique_id=1739029028]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -235,7 +231,7 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 
-[node name="HistoryText" type="Label" parent="HistoryDialog/HistoryScroll"]
+[node name="HistoryText" type="Label" parent="HistoryDialog/HistoryScroll" unique_id=1975441055]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -243,20 +239,20 @@ theme_override_font_sizes/font_size = 45
 text = "暂无已播放对话"
 autowrap_mode = 2
 
-[node name="Close" type="Button" parent="HistoryDialog"]
+[node name="Close" type="Button" parent="HistoryDialog" unique_id=191885373]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -30.0
-offset_top = -52.0
-offset_right = 30.0
+offset_left = -45.0
+offset_top = -72.0
+offset_right = 45.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 32
 text = "关闭"
 
 [node name="NameCard" type="Panel" parent="." unique_id=1842500123]
@@ -275,7 +271,7 @@ offset_right = 500.0
 offset_bottom = 306.275
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1.4, 1.4)
 pivot_offset = Vector2(500, 306.275)
 theme_override_styles/panel = SubResource("StyleBox_name_card")
 
@@ -288,10 +284,10 @@ offset_right = 820.0
 offset_bottom = 214.0
 theme_override_colors/font_color = Color(0.1, 0.09, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.1, 0.09, 0.08, 0.55)
-theme_override_font_sizes/font_size = 30
-placeholder_text = "输入昵称"
 theme_override_colors/caret_color = Color(0.1, 0.09, 0.08, 1)
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBox_name_input")
+placeholder_text = "输入昵称"
 caret_blink = true
 caret_blink_interval = 0.5
 

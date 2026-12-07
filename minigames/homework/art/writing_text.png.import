@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyssr3370xdst"
-path="res://.godot/imported/homework_art.svg-9c52c19666540b9e8850c70198569e83.ctex"
+uid="uid://bjyd5338ydb3e"
+path="res://.godot/imported/writing_text.png-ec6e45e401483a37ac46ce8bc62a26b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://minigames/homework/art/homework_art.svg"
-dest_files=["res://.godot/imported/homework_art.svg-9c52c19666540b9e8850c70198569e83.ctex"]
+source_file="res://minigames/homework/art/writing_text.png"
+dest_files=["res://.godot/imported/writing_text.png-ec6e45e401483a37ac46ce8bc62a26b5.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

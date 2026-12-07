@@ -37,6 +37,7 @@ func setup(
 	_history_dialog.get_node("Close").pressed.connect(_close_history)
 	_speed_button.get_popup().add_theme_font_size_override("font_size", 36)
 	_text_box.resized.connect(_layout)
+	_speed_button.resized.connect(_layout)
 	_layout()
 
 
@@ -84,6 +85,7 @@ func _select_speed(index: int) -> void:
 
 
 func _layout() -> void:
+	_history_button.size = _speed_button.size
 	var right_margin := _text_box.size.x * 0.02
 	_speed_button.position = Vector2(_text_box.size.x - right_margin - _speed_button.size.x, 20.0)
 	_history_button.position = Vector2(_speed_button.position.x - _history_button.size.x - 12.0, 20.0)

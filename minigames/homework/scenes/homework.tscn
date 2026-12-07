@@ -1,19 +1,15 @@
 [gd_scene format=3 uid="uid://duoj8g2dagny4"]
 
 [ext_resource type="Script" uid="uid://c1tc01kdjxajb" path="res://minigames/homework/scripts/homework.gd" id="1"]
-[ext_resource type="PackedScene" path="res://minigames/homework/scenes/teacher.tscn" id="2_teacher_scene"]
-[ext_resource type="Texture2D" uid="uid://cyssr3370xdst" path="res://minigames/homework/art/homework_art.svg" id="3_art"]
+[ext_resource type="PackedScene" uid="uid://rb3xsuaw3f5f" path="res://minigames/homework/scenes/teacher.tscn" id="2_teacher_scene"]
 [ext_resource type="Script" uid="uid://c1v3w6j8e77eb" path="res://minigames/homework/scripts/writing_ink.gd" id="4_ink"]
 [ext_resource type="PackedScene" path="res://minigames/homework/scenes/homework_hud.tscn" id="5_hud_scene"]
 [ext_resource type="Script" uid="uid://cm3gl48ptubap" path="res://minigames/homework/scripts/player_camera.gd" id="6_camera"]
 [ext_resource type="Script" uid="uid://c8oq5w8sdhho" path="res://minigames/homework/scripts/writing_hand.gd" id="7_hand"]
-
-[ext_resource type="Texture2D" path="res://screens/story/art/classroom.png" id="8_classroom"]
-
-[sub_resource type="AtlasTexture" id="DeskTexture"]
-atlas = ExtResource("3_art")
-region = Rect2(1840, 0, 1580, 660)
-filter_clip = true
+[ext_resource type="Texture2D" uid="uid://bq5ddu4xjoj82" path="res://screens/story/art/classroom.png" id="8_classroom"]
+[ext_resource type="Texture2D" uid="uid://seokgqyqkaiw" path="res://minigames/homework/art/writing_hand.png" id="9_hand"]
+[ext_resource type="Texture2D" uid="uid://cignpr5dh6ljc" path="res://minigames/homework/art/exercise_book.png" id="10_book"]
+[ext_resource type="Texture2D" uid="uid://bjyd5338ydb3e" path="res://minigames/homework/art/writing_text.png" id="11_ink"]
 
 [sub_resource type="Shader" id="InkShader"]
 code = "shader_type canvas_item;
@@ -38,53 +34,71 @@ shader_parameter/progress = 0.0
 shader_parameter/ink_size = Vector2(1, 1)
 shader_parameter/row_count = 1.0
 
-[sub_resource type="AtlasTexture" id="InkTexture"]
-atlas = ExtResource("3_art")
-region = Rect2(2880, 700, 530, 336)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="HandTexture"]
-atlas = ExtResource("3_art")
-region = Rect2(1840, 700, 260, 400)
-filter_clip = true
-
 [node name="HomeworkMinigame" type="Node2D" unique_id=1316245000]
 script = ExtResource("1")
 
-[node name="World" type="Node2D" parent="." unique_id=2011518179]
+[node name="World" type="CanvasLayer" parent="." unique_id=2011518179]
+layer = 0
 
-[node name="ClassroomBackground" type="Sprite2D" parent="World" unique_id=798252148]
-scale = Vector2(0.34418257, 0.44788274)
+[node name="ClassroomBackground" type="CanvasLayer" parent="World" unique_id=1281893249]
+layer = -1
+
+[node name="Image" type="TextureRect" parent="World/ClassroomBackground" unique_id=212281192]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("8_classroom")
-centered = false
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Teacher" parent="World" unique_id=1328566629 instance=ExtResource("2_teacher_scene")]
 
 [node name="PlayerDesk" type="Node2D" parent="World" unique_id=526549095]
+position = Vector2(0, -570)
 
-[node name="DeskImage" type="Sprite2D" parent="World/PlayerDesk" unique_id=684240743]
-position = Vector2(130, 1025)
-texture = SubResource("DeskTexture")
+[node name="ReferenceBook" type="Sprite2D" parent="World/PlayerDesk" unique_id=340315668]
+position = Vector2(360, 1450)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("10_book")
+centered = false
+
+[node name="ReferenceText" type="Sprite2D" parent="World/PlayerDesk" unique_id=834664354]
+position = Vector2(419.99997, 1483)
+scale = Vector2(0.37660384, 0.5059523)
+texture = ExtResource("11_ink")
+centered = false
+
+[node name="ExerciseBook" type="Sprite2D" parent="World/PlayerDesk" unique_id=397017533]
+position = Vector2(900, 1200)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("10_book")
 centered = false
 
 [node name="WritingInk" type="Sprite2D" parent="World/PlayerDesk" unique_id=1830058515]
 material = SubResource("InkMaterial")
-position = Vector2(840, 1172)
-texture = SubResource("InkTexture")
+position = Vector2(1350, 1250)
+scale = Vector2(0.6, 0.75)
+texture = ExtResource("11_ink")
 centered = false
 script = ExtResource("4_ink")
 
 [node name="WritingHand" type="Sprite2D" parent="World/PlayerDesk" unique_id=422325412]
-position = Vector2(1330, 1390)
-texture = SubResource("HandTexture")
+position = Vector2(1400, 1200)
+scale = Vector2(0.5312, 0.5312)
+texture = ExtResource("9_hand")
 centered = false
-offset = Vector2(-80, -80)
 script = ExtResource("7_hand")
 
 [node name="PlayerCamera" type="Camera2D" parent="." unique_id=1768575835]
-position = Vector2(920, 1110)
+position = Vector2(920, 800)
+zoom = Vector2(1, 2)
 script = ExtResource("6_camera")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=397642765]
 
 [node name="Interface" parent="HUD" unique_id=1164728770 instance=ExtResource("5_hud_scene")]
+
+[editable path="World/Teacher"]

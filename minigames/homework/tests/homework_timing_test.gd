@@ -69,7 +69,7 @@ func _run() -> void:
 	_check(teacher.remaining_seconds >= 3.0 and teacher.remaining_seconds <= 7.0,
 		"默认巡视时长应为 3–7 秒")
 	game._restart()
-	game.action = game.Action.WRITE
+	game._round_state.begin_action(game.Action.WRITE)
 	teacher.remaining_seconds = 0.25
 	game._advance_game(1.0)
 	_check(game.result == game.Result.CAUGHT, "跨过老师转身时间应立即判负")

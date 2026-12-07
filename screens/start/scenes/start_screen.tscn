@@ -5,6 +5,10 @@
 [ext_resource type="Script" uid="uid://b7tm3o3555yqf" path="res://screens/start/scripts/dialogue_cycle.gd" id="3"]
 [ext_resource type="Texture2D" path="res://screens/start/art/title.png" id="4_title"]
 
+[ext_resource type="Texture2D" path="res://screens/start/art/exit_button.png" id="5_exit"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_exit"]
+
 [node name="StartScreen" type="Control" unique_id=689610621]
 layout_mode = 3
 anchors_preset = 15
@@ -59,11 +63,16 @@ horizontal_alignment = 1
 layout_mode = 0
 offset_left = 40.0
 offset_top = 36.0
-offset_right = 128.0
-offset_bottom = 112.0
+offset_right = 180.0
+offset_bottom = 146.0
 tooltip_text = "退出游戏"
 theme_override_font_sizes/font_size = 38
-text = "⏻"
+icon = ExtResource("5_exit")
+expand_icon = true
+theme_override_styles/normal = SubResource("StyleBox_exit")
+theme_override_styles/hover = SubResource("StyleBox_exit")
+theme_override_styles/pressed = SubResource("StyleBox_exit")
+theme_override_styles/focus = SubResource("StyleBox_exit")
 
 [node name="DialogueCycle" type="Control" parent="." unique_id=62052655]
 unique_name_in_owner = true

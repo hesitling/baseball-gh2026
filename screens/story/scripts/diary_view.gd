@@ -4,7 +4,7 @@ extends CanvasLayer
 signal closed
 signal interruption_requested
 signal interruption_advanced
-@export var background_texture: Texture2D
+@export var background_texture: Texture2D = preload("res://screens/story/art/diary_open.png")
 
 var page_index := 0
 var pages: Array = []
@@ -41,7 +41,7 @@ func _ready() -> void:
 	surface.gui_input.connect(_surface_input)
 	var paper := ColorRect.new()
 	_paper = paper
-	paper.color = Color("f3ead3")
+	paper.color = Color.TRANSPARENT
 	surface.add_child(paper)
 	surface.resized.connect(_layout_window)
 	_layout_window()
@@ -49,7 +49,7 @@ func _ready() -> void:
 		var background := TextureRect.new()
 		background.texture = background_texture
 		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		background.stretch_mode = TextureRect.STRETCH_SCALE
 		paper.add_child(background)
 		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		background.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -117,9 +117,11 @@ func _ready() -> void:
 
 func _layout_window() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var width := minf(1200.0, viewport_size.x - 80.0)
+	var height := maxf(120, viewport_size.y - bottom_margin - 40)
+	var width := minf(minf(1200.0, viewport_size.x - 80.0), height * background_texture.get_width() / background_texture.get_height())
 	_paper.position = Vector2((viewport_size.x - width) * 0.5, 24)
-	_paper.size = Vector2(width, maxf(120, viewport_size.y - bottom_margin - 40))
+	_paper.size = Vector2(width, width * background_texture.get_height() / background_texture.get_width())
+	_paper.position.y = viewport_size.y - bottom_margin - 16 - _paper.size.y
 
 func _process(delta: float) -> void:
 	if _reveal_stage not in [1, 3]:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6u0e6ut53aaf"
-path="res://.godot/imported/diary_icon.svg-8099f0d9344c92e573f015577d18ca13.ctex"
+uid="uid://be3b2pihbc8s5"
+path="res://.godot/imported/writing_progress.png-a48b4b627d61d5a134d9f6da397b9484.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://screens/story/art/diary_icon.svg"
-dest_files=["res://.godot/imported/diary_icon.svg-8099f0d9344c92e573f015577d18ca13.ctex"]
+source_file="res://minigames/homework/art/writing_progress.png"
+dest_files=["res://.godot/imported/writing_progress.png-a48b4b627d61d5a134d9f6da397b9484.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

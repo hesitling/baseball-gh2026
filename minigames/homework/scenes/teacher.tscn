@@ -1,52 +1,48 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://rb3xsuaw3f5f"]
 
-[ext_resource type="Script" path="res://minigames/homework/scripts/teacher.gd" id="2"]
-
-[ext_resource type="Texture2D" path="res://minigames/homework/art/teacher_back.png" id="3_back"]
-[ext_resource type="Texture2D" path="res://minigames/homework/art/teacher_front.png" id="4_front"]
+[ext_resource type="Script" uid="uid://jt18uspk7cx6" path="res://minigames/homework/scripts/teacher.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://c8iymctki7wuf" path="res://minigames/homework/art/teacher_back.png" id="3_back"]
+[ext_resource type="Texture2D" uid="uid://cnvixcqxt85re" path="res://minigames/homework/art/teacher_front.png" id="4_front"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.14902, 0.24314, 0.26275, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
-corner_radius_bottom_left = 16
 corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
-[node name="Teacher" type="Node2D"]
+[node name="Teacher" type="Node2D" unique_id=807928389]
 script = ExtResource("2")
 
-[node name="Back" type="Sprite2D" parent="."]
-position = Vector2(918, 200)
-scale = Vector2(0.1425, 0.1425)
+[node name="Back" type="Sprite2D" parent="." unique_id=1975208283]
+position = Vector2(1501, 159.99998)
+scale = Vector2(0.21375, 0.21375)
 texture = ExtResource("3_back")
 centered = false
 
-
-[node name="Front" type="Sprite2D" parent="."]
-position = Vector2(918, 200)
-scale = Vector2(0.5947, 0.5947)
+[node name="Front" type="Sprite2D" parent="." unique_id=589475858]
+visible = false
+position = Vector2(918, 180)
+scale = Vector2(0.89205, 0.89205)
 texture = ExtResource("4_front")
 centered = false
-visible = false
 
-
-[node name="Status" type="Panel" parent="."]
-offset_left = 918
-offset_top = 155
-offset_right = 1213
-offset_bottom = 202
+[node name="Status" type="Panel" parent="." unique_id=753213932]
+offset_left = 1490.0
+offset_top = 43.0
+offset_right = 1785.0
+offset_bottom = 90.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 
-
-[node name="Text" type="Label" parent="Status"]
-offset_left = 0
-offset_top = 0
-offset_right = 295
-offset_bottom = 47
-mouse_filter = 2
+[node name="Text" type="Label" parent="Status" unique_id=1658047634]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 299.0
+offset_bottom = 49.0
 theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
 theme_override_font_sizes/font_size = 23
 text = "老师正在板书"
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1

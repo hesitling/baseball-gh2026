@@ -1,45 +1,41 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://dporwxxdwlfrk"]
 
-[ext_resource type="Script" path="res://minigames/homework/scripts/homework_hud.gd" id="5_hud"]
+[ext_resource type="Script" uid="uid://b5tufupgnq0kc" path="res://minigames/homework/scripts/homework_hud.gd" id="5_hud"]
+[ext_resource type="Texture2D" uid="uid://be3b2pihbc8s5" path="res://minigames/homework/art/writing_progress.png" id="6_progress"]
+[ext_resource type="FontFile" uid="uid://b65ihfjl022ye" path="res://assets/fonts/SourceHanSansCN-Regular.otf" id="ChineseFont"]
 
-[sub_resource type="SystemFont" id="Font"]
-font_names = PackedStringArray("Noto Sans CJK SC", "Source Han Sans CN", "Microsoft YaHei", "PingFang SC", "WenQuanYi Micro Hei", "sans-serif")
+[sub_resource type="Theme" id="Theme"]
+default_font = ExtResource("ChineseFont")
+default_font_size = 24
+Label/colors/font_color = Color(0.96, 0.93, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="ProgressFrame"]
+texture = ExtResource("6_progress")
+
+[sub_resource type="StyleBoxEmpty" id="Track"]
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.86, 0.81, 0.76, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.14902, 0.24314, 0.26275, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
-corner_radius_bottom_left = 16
 corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="Key"]
 bg_color = Color(0.28627, 0.38039, 0.36863, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
-corner_radius_bottom_left = 7
 corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.28627, 0.38039, 0.36863, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-
-[sub_resource type="StyleBoxFlat" id="Fill"]
-bg_color = Color(0.72549, 0.86667, 0.73725, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
-
-[sub_resource type="Theme" id="Theme"]
-default_font = SubResource("Font")
-default_font_size = 24
-Label/colors/font_color = Color(0.96, 0.93, 0.85, 1)
-
-[node name="Interface" type="Control"]
-script = ExtResource("5_hud")
+[node name="Interface" type="Control" unique_id=600877506]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,266 +44,239 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = SubResource("Theme")
+script = ExtResource("5_hud")
 
-
-[node name="ProgressPanel" type="Panel" parent="."]
-offset_left = 1360
-offset_top = 36
-offset_right = 1796
-offset_bottom = 158
+[node name="ProgressPanel" type="Panel" parent="." unique_id=2071441312]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 64.0
+offset_right = 461.0
+offset_bottom = 190.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Panel")
+theme_override_styles/panel = SubResource("ProgressFrame")
 
-
-[node name="Title" type="Label" parent="ProgressPanel"]
-offset_left = 27
-offset_top = 12
-offset_right = 227
-offset_bottom = 57
-mouse_filter = 2
+[node name="Title" type="Label" parent="ProgressPanel" unique_id=2010770538]
+layout_mode = 0
+offset_top = -36.0
+offset_right = 227.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 24
 text = "抄写进度"
 vertical_alignment = 1
 
-
-[node name="ProgressLabel" type="Label" parent="ProgressPanel"]
+[node name="ProgressLabel" type="Label" parent="ProgressPanel" unique_id=1991057164]
 unique_name_in_owner = true
-offset_left = 255
-offset_top = 12
-offset_right = 425
-offset_bottom = 57
-mouse_filter = 2
+layout_mode = 0
+offset_left = 255.0
+offset_top = -36.0
+offset_right = 425.0
 theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
 theme_override_font_sizes/font_size = 22
-text = ""
 vertical_alignment = 1
 
-
-[node name="WritingProgress" type="ProgressBar" parent="ProgressPanel"]
+[node name="WritingProgress" type="ProgressBar" parent="ProgressPanel" unique_id=1900736853]
 unique_name_in_owner = true
-offset_left = 27
-offset_top = 65
-offset_right = 409
-offset_bottom = 85
+layout_mode = 0
+offset_left = 122.0
+offset_top = 61.0
+offset_right = 416.0
+offset_bottom = 78.0
 mouse_filter = 2
-show_percentage = false
 theme_override_styles/background = SubResource("Track")
 theme_override_styles/fill = SubResource("Fill")
+show_percentage = false
 
-
-[node name="Dialogue" type="Panel" parent="."]
-offset_left = 470
-offset_top = 950
-offset_right = 1370
-offset_bottom = 1044
+[node name="Dialogue" type="Panel" parent="." unique_id=326543100]
+layout_mode = 0
+offset_left = 470.0
+offset_top = 950.0
+offset_right = 1370.0
+offset_bottom = 1044.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 
-
-[node name="Accent" type="ColorRect" parent="Dialogue"]
-offset_left = 0
-offset_top = 0
-offset_right = 7
-offset_bottom = 94
+[node name="Accent" type="ColorRect" parent="Dialogue" unique_id=732182372]
+layout_mode = 0
+offset_right = 7.0
+offset_bottom = 94.0
 mouse_filter = 2
 color = Color(0.72549, 0.86667, 0.73725, 1)
 
-
-[node name="LookKey" type="Panel" parent="Dialogue"]
+[node name="LookKey" type="Panel" parent="Dialogue" unique_id=1129863324]
 unique_name_in_owner = true
-offset_left = 41
-offset_top = 24
-offset_right = 92
-offset_bottom = 70
+layout_mode = 0
+offset_left = 41.0
+offset_top = 24.0
+offset_right = 92.0
+offset_bottom = 70.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Key")
 
-
-[node name="Text" type="Label" parent="Dialogue/LookKey"]
-offset_left = 0
-offset_top = 0
-offset_right = 51
-offset_bottom = 46
-mouse_filter = 2
+[node name="Text" type="Label" parent="Dialogue/LookKey" unique_id=339659914]
+layout_mode = 0
+offset_right = 51.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 23
 text = "W"
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="WriteKey" type="Panel" parent="Dialogue"]
+[node name="WriteKey" type="Panel" parent="Dialogue" unique_id=452564379]
 unique_name_in_owner = true
-offset_left = 380
-offset_top = 24
-offset_right = 485
-offset_bottom = 70
+layout_mode = 0
+offset_left = 380.0
+offset_top = 24.0
+offset_right = 485.0
+offset_bottom = 70.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Key")
 
-
-[node name="Text" type="Label" parent="Dialogue/WriteKey"]
-offset_left = 0
-offset_top = 0
-offset_right = 105
-offset_bottom = 46
-mouse_filter = 2
+[node name="Text" type="Label" parent="Dialogue/WriteKey" unique_id=1406839535]
+layout_mode = 0
+offset_right = 105.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 23
 text = "Enter"
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="LookHint" type="Label" parent="Dialogue"]
-offset_left = 110
-offset_top = 24
-offset_right = 360
-offset_bottom = 70
-mouse_filter = 2
+[node name="LookHint" type="Label" parent="Dialogue" unique_id=2119471743]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 24.0
+offset_right = 360.0
+offset_bottom = 70.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 24
 text = "按住观察老师"
 vertical_alignment = 1
 
-
-[node name="WriteHint" type="Label" parent="Dialogue"]
-offset_left = 505
-offset_top = 24
-offset_right = 805
-offset_bottom = 70
-mouse_filter = 2
+[node name="WriteHint" type="Label" parent="Dialogue" unique_id=1705254115]
+layout_mode = 0
+offset_left = 505.0
+offset_top = 24.0
+offset_right = 805.0
+offset_bottom = 70.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 24
 text = "按住进行抄写"
 vertical_alignment = 1
 
-
-[node name="DeathFlash" type="ColorRect" parent="."]
+[node name="DeathFlash" type="ColorRect" parent="." unique_id=1990576362]
 unique_name_in_owner = true
-offset_right = 1840
-offset_bottom = 1080
+layout_mode = 0
+offset_right = 1840.0
+offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.65, 0.13, 0.09, 0)
 
-
-[node name="ResultOverlay" type="Control" parent="."]
+[node name="ResultOverlay" type="Control" parent="." unique_id=2050838126]
 unique_name_in_owner = true
 visible = false
-offset_right = 1840
-offset_bottom = 1080
+anchors_preset = 0
+offset_right = 1840.0
+offset_bottom = 1080.0
 mouse_filter = 2
 
-
-[node name="Shade" type="ColorRect" parent="ResultOverlay"]
-offset_right = 1840
-offset_bottom = 1080
+[node name="Shade" type="ColorRect" parent="ResultOverlay" unique_id=1927102549]
+layout_mode = 0
+offset_right = 1840.0
+offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.05, 0.1, 0.12, 0.72)
 
-
-[node name="Panel" type="Panel" parent="ResultOverlay"]
-offset_left = 510
-offset_top = 330
-offset_right = 1330
-offset_bottom = 720
+[node name="Panel" type="Panel" parent="ResultOverlay" unique_id=682155008]
+layout_mode = 0
+offset_left = 510.0
+offset_top = 330.0
+offset_right = 1330.0
+offset_bottom = 720.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 
-
-[node name="ResultTitle" type="Label" parent="ResultOverlay/Panel"]
+[node name="ResultTitle" type="Label" parent="ResultOverlay/Panel" unique_id=986510645]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 45
-offset_right = 800
-offset_bottom = 125
-mouse_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_top = 45.0
+offset_right = 800.0
+offset_bottom = 125.0
 theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
 theme_override_font_sizes/font_size = 54
-text = ""
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="ResultMessage" type="Label" parent="ResultOverlay/Panel"]
+[node name="ResultMessage" type="Label" parent="ResultOverlay/Panel" unique_id=588319817]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 145
-offset_right = 800
-offset_bottom = 200
-mouse_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_top = 145.0
+offset_right = 800.0
+offset_bottom = 200.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 29
-text = ""
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="ResultProgress" type="Label" parent="ResultOverlay/Panel"]
+[node name="ResultProgress" type="Label" parent="ResultOverlay/Panel" unique_id=1046694037]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 210
-offset_right = 800
-offset_bottom = 260
-mouse_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_top = 210.0
+offset_right = 800.0
+offset_bottom = 260.0
 theme_override_colors/font_color = Color(0.69804, 0.77255, 0.72549, 1)
 theme_override_font_sizes/font_size = 27
-text = ""
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="RestartHint" type="Label" parent="ResultOverlay/Panel"]
+[node name="RestartHint" type="Label" parent="ResultOverlay/Panel" unique_id=938421127]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 290
-offset_right = 800
-offset_bottom = 355
-mouse_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_top = 290.0
+offset_right = 800.0
+offset_bottom = 355.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 28
-text = ""
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="PauseOverlay" type="Control" parent="."]
+[node name="PauseOverlay" type="Control" parent="." unique_id=786790221]
 unique_name_in_owner = true
 visible = false
-offset_right = 1840
-offset_bottom = 1080
+anchors_preset = 0
+offset_right = 1840.0
+offset_bottom = 1080.0
 mouse_filter = 2
 
-
-[node name="Shade" type="ColorRect" parent="PauseOverlay"]
-offset_right = 1840
-offset_bottom = 1080
+[node name="Shade" type="ColorRect" parent="PauseOverlay" unique_id=42100609]
+layout_mode = 0
+offset_right = 1840.0
+offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.05, 0.1, 0.12, 0.88)
 
-
-[node name="Title" type="Label" parent="PauseOverlay"]
-offset_left = 0
-offset_top = 435
-offset_right = 1840
-offset_bottom = 515
-mouse_filter = 2
+[node name="Title" type="Label" parent="PauseOverlay" unique_id=349059076]
+layout_mode = 0
+offset_top = 435.0
+offset_right = 1840.0
+offset_bottom = 515.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 42
 text = "课堂已暂停"
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1
 
-
-[node name="Message" type="Label" parent="PauseOverlay"]
-offset_left = 0
-offset_top = 515
-offset_right = 1840
-offset_bottom = 580
-mouse_filter = 2
+[node name="Message" type="Label" parent="PauseOverlay" unique_id=752148079]
+layout_mode = 0
+offset_top = 515.0
+offset_right = 1840.0
+offset_bottom = 580.0
 theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 26
 text = "回到窗口后继续，请重新按下操作键"
-vertical_alignment = 1
 horizontal_alignment = 1
+vertical_alignment = 1

@@ -34,7 +34,7 @@ func _ready() -> void:
 	_speaker = Label.new()
 	_panel.add_child(_speaker)
 	_speaker.position = Vector2(32, 12)
-	_speaker.add_theme_font_size_override("font_size", 34)
+	_speaker.add_theme_font_size_override("font_size", 41)
 	_line = Label.new()
 	_panel.add_child(_line)
 	_line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
