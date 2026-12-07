@@ -15,7 +15,7 @@ corner_radius_bottom_left = 16
 script = ExtResource("2")
 
 [node name="Back" type="Sprite2D" parent="." unique_id=1975208283]
-position = Vector2(1501, 159.99998)
+position = Vector2(1507.9999, 164)
 scale = Vector2(0.21375, 0.106875)
 texture = ExtResource("3_back")
 centered = false
@@ -28,19 +28,19 @@ texture = ExtResource("4_front")
 centered = false
 
 [node name="Status" type="Panel" parent="." unique_id=753213932]
-offset_left = 1490.0
-offset_top = 43.0
-offset_right = 1785.0
-offset_bottom = 90.0
+offset_left = 1534.0
+offset_top = 52.0
+offset_right = 1829.0
+offset_bottom = 99.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 
 [node name="Text" type="Label" parent="Status" unique_id=1658047634]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 299.0
-offset_bottom = 49.0
+offset_left = -3.0
+offset_top = -1.0
+offset_right = 292.0
+offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
 theme_override_font_sizes/font_size = 23
 text = "老师正在板书"
