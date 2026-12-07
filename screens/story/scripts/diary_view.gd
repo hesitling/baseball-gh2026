@@ -20,6 +20,8 @@ var _reveal_elapsed := 0.0
 var _reveal_stage := 0
 var _first_part := ""
 var _second_part := ""
+var _page_image: TextureRect
+var _note_waiting := false
 var _title: Label
 var _body: Label
 var _counter: Label
@@ -81,6 +83,13 @@ func _ready() -> void:
 	_body = _make_label(30)
 	_body.add_theme_constant_override("line_spacing", 12)
 	content.add_child(_body)
+	_page_image = TextureRect.new()
+	_page_image.custom_minimum_size = Vector2(0, 220)
+	_page_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_page_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_page_image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(_page_image)
 	_notice = _make_label(26)
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notice.custom_minimum_size.y = 40
@@ -107,6 +116,20 @@ func _ready() -> void:
 		_close_button.hide()
 		_navigation.hide()
 		_notice.hide()
+		var note := load("res://screens/story/art/diary_note.png") as Texture2D
+		_page_image.texture = note
+		_page_image.custom_minimum_size.y = 300
+		_page_image.show()
+		_body.hide()
+		_title.hide()
+		_note_waiting = true
+		await get_tree().create_timer(3.0).timeout
+		if not is_inside_tree():
+			return
+		_note_waiting = false
+		_page_image.hide()
+		_body.show()
+		_title.show()
 		var body: String = pages[page_index].body
 		var split := body.find("不管了，再怎么样")
 		_first_part = body.substr(0, split)
@@ -141,6 +164,8 @@ func _process(delta: float) -> void:
 			_close()
 
 func _surface_input(event: InputEvent) -> void:
+	if _note_waiting:
+		return
 	if _reveal_stage == 2 and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.position.y >= get_viewport().get_visible_rect().size.y - bottom_margin:
 			interruption_advanced.emit()
@@ -174,6 +199,12 @@ func _turn_page(direction: int) -> void:
 func _render_page() -> void:
 	_title.text = pages[page_index].title
 	_body.text = pages[page_index].body
+	var image_path: String = pages[page_index].get("image", "")
+	_page_image.texture = load(image_path) if not image_path.is_empty() else null
+	_page_image.visible = _page_image.texture != null
+	_page_image.custom_minimum_size.y = 330.0 if _page_image.visible else 220.0
+	_body.visible = true
+	_title.visible = true
 	_counter.text = "%d / %d" % [page_index + 1, pages.size()]
 	_notice.text = ""
 	_scroll.scroll_vertical = 0
