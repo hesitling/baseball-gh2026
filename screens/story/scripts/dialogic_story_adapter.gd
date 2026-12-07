@@ -9,6 +9,7 @@ signal school_arrival_requested
 signal fallzone_requested
 signal timeline_finished
 signal branch_classroom_requested
+signal classroom_effect_requested
 signal diary_event_received(event: String)
 signal dorm_corridor_requested
 
@@ -45,6 +46,8 @@ func _on_dialogic_signal(argument: Variant) -> void:
 			diary_event_received.emit(event)
 		"branch_classroom":
 			branch_classroom_requested.emit()
+		"classroom_effect":
+			classroom_effect_requested.emit()
 		"school_arrival":
 			school_arrival_requested.emit()
 		"fallzone_start":

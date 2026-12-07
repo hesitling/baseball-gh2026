@@ -203,6 +203,8 @@ func _render_page() -> void:
 	_page_image.texture = load(image_path) if not image_path.is_empty() else null
 	_page_image.visible = _page_image.texture != null
 	_page_image.custom_minimum_size.y = 330.0 if _page_image.visible else 220.0
+	if page_index == 5 and _page_image.visible:
+		_page_image.custom_minimum_size.y *= 1.4
 	_body.visible = true
 	_title.visible = true
 	_counter.text = "%d / %d" % [page_index + 1, pages.size()]

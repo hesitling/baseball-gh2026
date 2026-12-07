@@ -15,9 +15,14 @@ func _ready() -> void:
 	_button = Button.new()
 	_button.name = "DiaryButton"
 	_button.position = Vector2(24, 24)
-	_button.custom_minimum_size = Vector2(96, 96)
+	_button.custom_minimum_size = Vector2(144, 144)
 	_button.expand_icon = true
-	_button.add_theme_constant_override("icon_max_width", 67)
+	_button.add_theme_constant_override("icon_max_width", 101)
+	var border := StyleBoxFlat.new()
+	border.bg_color = Color.TRANSPARENT
+	border.border_color = Color.BLACK
+	border.set_border_width_all(4)
+	_button.add_theme_stylebox_override("normal", border)
 	_button.icon = preload("res://screens/story/art/diary_cover.png")
 	_button.tooltip_text = "查看日记本"
 	_button.pressed.connect(_open)

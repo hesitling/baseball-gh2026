@@ -4,6 +4,8 @@
 [wait_input]
 [signal arg="line|你|（仍然呼吸又浅又急，像被冷到了一样控制不住的发抖）"]
 [wait_input]
+[signal arg="classroom_effect"]
+[wait_input]
 [signal arg="line|你|......"]
 [wait_input]
 [signal arg="line|前桌|这是你日记本吧？掉我这里来了"]

@@ -18,13 +18,15 @@ func play() -> void:
 	shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	var phrases := ["神经病吧", "又开始了", "谁知道她哪来那么多戏"]
 	phrases.shuffle()
-	var positions := [Vector2(0.15, 0.24), Vector2(0.57, 0.38), Vector2(0.23, 0.58)]
+	var positions := [Vector2(0.08, 0.2), Vector2(0.52, 0.4), Vector2(0.2, 0.64)]
 	var angles := [-12.0, 9.0, -7.0]
 	for index in range(phrases.size()):
+		if index > 0:
+			await get_tree().create_timer(1.3).timeout
 		var label := Label.new()
 		label.text = phrases[index]
-		label.add_theme_font_size_override("font_size", 48)
-		label.add_theme_color_override("font_color", Color("f1e9e4"))
+		label.add_theme_font_size_override("font_size", 96)
+		label.add_theme_color_override("font_color", Color.RED)
 		label.add_theme_color_override("font_shadow_color", Color("29202c"))
 		label.add_theme_constant_override("shadow_offset_x", 2)
 		label.add_theme_constant_override("shadow_offset_y", 2)
@@ -34,9 +36,7 @@ func play() -> void:
 		label.anchor_left = positions[index].x
 		label.anchor_top = positions[index].y
 		label.rotation_degrees = angles[index]
-		if index < phrases.size() - 1:
-			await get_tree().create_timer(0.65).timeout
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(5.0).timeout
 	shield.hide()
 	active = false
 	finished.emit()

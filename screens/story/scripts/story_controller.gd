@@ -95,6 +95,7 @@ func _ready() -> void:
 	_story_adapter.school_arrival_requested.connect(_show_school_background)
 	_story_adapter.fallzone_requested.connect(_enter_fallzone)
 	_story_adapter.timeline_finished.connect(_on_timeline_finished)
+	_story_adapter.classroom_effect_requested.connect(_play_classroom_effect)
 	_story_adapter.branch_classroom_requested.connect(_return_to_classroom)
 	_story_adapter.diary_event_received.connect(_on_diary_event)
 	_story_adapter.dorm_corridor_requested.connect(_show_dorm_corridor)
@@ -309,6 +310,9 @@ func _on_timeline_finished() -> void:
 	if not _classroom_playing:
 		return
 	_classroom_playing = false
+	_diary_pending = true
+
+func _play_classroom_effect() -> void:
 	_effect_playing = true
 	var focused_control := get_viewport().gui_get_focus_owner()
 	if focused_control != null:
@@ -317,7 +321,6 @@ func _on_timeline_finished() -> void:
 	add_child(overlay)
 	await overlay.play()
 	_effect_playing = false
-	_diary_pending = true
 
 func _set_speed(speed: float) -> void:
 	_text_speed = speed
