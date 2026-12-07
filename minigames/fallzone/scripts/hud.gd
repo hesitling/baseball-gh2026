@@ -6,40 +6,51 @@ signal action_requested
 signal pause_requested
 
 @export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
-@export var health_pip_scene: PackedScene
 
-var _displayed_health := 0
 var _damage_flash_tween: Tween
 
 @onready var damage_flash: ColorRect = $DamageFlash
-@onready var time_caption: Label = $TimeCaption
-@onready var objective_label: Label = $ObjectiveLabel
+@onready var time_caption: Label = %TimeCaption
+@onready var objective_label: Label = %ObjectiveLabel
 @onready var time_label: Label = %TimeLabel
 @onready var time_bar: ProgressBar = %TimeBar
-@onready var health_display: HBoxContainer = %HealthDisplay
+@onready var health_bar: ProgressBar = %HealthBar
 @onready var overlay: Control = $RoundOverlay
 @onready var overlay_title: Label = %OverlayTitle
 @onready var overlay_description: Label = %OverlayDescription
-@onready var overlay_accent: ColorRect = %OverlayAccent
 @onready var action_button: Button = %ActionButton
 @onready var pause_button: Button = %PauseButton
+@onready var _overlay_card: Panel = $RoundOverlay/Card
+@onready var _overlay_shade: ColorRect = $RoundOverlay/Shade
+@onready var _enter_hint: Label = $RoundOverlay/Card/EnterHint
+@onready var _full_card_height := _overlay_card.size.y
+@onready var _full_action_top := action_button.position.y
 
 
 func _ready() -> void:
-	var shade: ColorRect = $RoundOverlay/Shade
-	shade.position = config.arena_position
-	shade.size = config.arena_size
+	var health_background := health_bar.get_theme_stylebox(&"background").duplicate() as StyleBoxFlat
+	health_background.bg_color.a = config.spent_health_opacity
+	health_bar.add_theme_stylebox_override(&"background", health_background)
+
+
+func set_arena_bounds(bounds: Rect2) -> void:
+	var arena_hud: Control = $ArenaHUD
+	arena_hud.position = bounds.position
+	arena_hud.size = bounds.size
+	_overlay_shade.position = bounds.position
+	_overlay_shade.size = bounds.size
+	_center_overlay_card()
+
+
+func _center_overlay_card() -> void:
+	_overlay_card.position = _overlay_shade.get_rect().get_center() - _overlay_card.size * 0.5
 
 
 func configure(duration: float, lives: int) -> void:
-	_displayed_health = lives
 	_reset_damage_flash()
 	time_bar.max_value = duration
-	for pip in health_display.get_children():
-		health_display.remove_child(pip)
-		pip.queue_free()
-	for index in range(lives):
-		health_display.add_child(health_pip_scene.instantiate())
+	health_bar.max_value = lives
+	health_bar.value = lives
 
 
 func set_phase(duration: float, escaping: bool) -> void:
@@ -55,14 +66,11 @@ func update_time(seconds: float) -> void:
 
 
 func update_health(lives: int) -> void:
-	if lives < _displayed_health:
+	if lives < health_bar.value:
 		_play_damage_flash()
-	elif lives > _displayed_health:
+	elif lives > health_bar.value:
 		_reset_damage_flash()
-	_displayed_health = lives
-	for index in range(health_display.get_child_count()):
-		var pip: Control = health_display.get_child(index)
-		pip.modulate.a = 1.0 if index < lives else config.spent_health_opacity
+	health_bar.value = lives
 
 
 func _play_damage_flash() -> void:
@@ -83,8 +91,17 @@ func _reset_damage_flash() -> void:
 func show_overlay(title: String, description: String, action: String, accent: StringName = &"primary") -> void:
 	overlay_title.text = title
 	overlay_description.text = description
-	overlay_accent.color = get_theme_color(accent, &"HUD")
 	action_button.text = action
+	var has_description := not description.is_empty()
+	overlay_description.visible = has_description
+	_enter_hint.visible = has_description
+	if has_description:
+		action_button.position.y = _full_action_top
+		_overlay_card.size.y = _full_card_height
+	else:
+		action_button.position.y = overlay_title.get_rect().end.y + 28.0
+		_overlay_card.size.y = action_button.get_rect().end.y + overlay_title.position.y
+	_center_overlay_card()
 	pause_button.hide()
 	overlay.show()
 

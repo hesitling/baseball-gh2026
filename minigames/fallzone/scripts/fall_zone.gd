@@ -2,6 +2,7 @@ extends MinigameSession
 
 const Arena = preload("res://minigames/fallzone/scripts/arena.gd")
 const FragmentSpawner = preload("res://minigames/fallzone/scripts/fragment_spawner.gd")
+const Fragment = preload("res://minigames/fallzone/scripts/fragment.gd")
 const Player = preload("res://minigames/fallzone/scripts/player.gd")
 const HUD = preload("res://minigames/fallzone/scripts/hud.gd")
 const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
@@ -37,8 +38,21 @@ func _ready() -> void:
 	spawner.drop_due.connect(_on_drop_due)
 	spawner.player_hit.connect(_on_fragment_hit)
 	_presenter.setup(hud)
-	_presenter.show_ready(round_timer.wait_time, escape_timer.wait_time, player.max_health)
-	player.reset(arena.player_spawn.global_position)
+	hud.set_arena_bounds(arena.play_bounds())
+	if config.arena_size == Vector2.ZERO:
+		get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_start_round()
+
+
+func _on_viewport_size_changed() -> void:
+	arena.layout()
+	var bounds := arena.play_bounds()
+	hud.set_arena_bounds(bounds)
+	var player_margin := config.player_size * 0.5
+	player.global_position = player.global_position.clamp(bounds.position + player_margin, bounds.end - player_margin)
+	for fragment: Fragment in spawner.fragments.get_children():
+		var fragment_bounds := bounds.grow(-fragment.impact_radius())
+		fragment.global_position = fragment.global_position.clamp(fragment_bounds.position, fragment_bounds.end)
 
 
 func _process(_delta: float) -> void:
@@ -69,7 +83,7 @@ func _start_round() -> void:
 	reset_completion()
 	escape_timer.stop()
 	arena.safe_zone.hide()
-	_presenter.show_playing(round_timer.wait_time)
+	_presenter.show_playing(round_timer.wait_time, player.max_health)
 	spawner.clear()
 	player.reset(arena.player_spawn.global_position)
 	player.set_active(true)

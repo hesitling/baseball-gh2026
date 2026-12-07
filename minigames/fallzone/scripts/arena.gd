@@ -4,9 +4,7 @@ const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 
 @export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
-var field_size: Vector2:
-	get:
-		return config.arena_size
+var field_size := Vector2.ZERO
 
 @onready var player_spawn: Marker2D = $PlayerSpawn
 @onready var fragment_spawner = $FragmentSpawner
@@ -19,6 +17,13 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	layout()
+
+
+func layout() -> void:
+	field_size = config.arena_size
+	if field_size == Vector2.ZERO:
+		field_size = get_viewport_rect().size - position
 	$Floor.scale = field_size / $Floor.texture.get_size()
 	player_spawn.position = field_size * 0.5
 	var thickness := config.wall_thickness

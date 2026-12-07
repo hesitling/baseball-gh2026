@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bal8po515da1n" path="res://minigames/fallzone/scripts/fall_zone.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://minigames/fallzone/scenes/arena.tscn" id="2_arena"]
-[ext_resource type="PackedScene" path="res://minigames/fallzone/scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://dxkql5p21sdah" path="res://minigames/fallzone/scenes/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" uid="uid://c3r8xfobif2f7" path="res://minigames/fallzone/scenes/hud.tscn" id="4_hud"]
 
 [node name="FallZone" type="Node2D" unique_id=58002021]
@@ -19,10 +19,9 @@ process_callback = 0
 one_shot = true
 
 [node name="Arena" parent="." unique_id=576257344 instance=ExtResource("2_arena")]
-position = Vector2(40, 110)
 
 [node name="Player" parent="." unique_id=1029719248 instance=ExtResource("3_player")]
-position = Vector2(920, 570)
+position = Vector2(920, 540)
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=466317029]
 

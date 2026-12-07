@@ -85,7 +85,11 @@ func _test_config() -> void:
 	config.player_size = Vector2(32, 32)
 	config.spawn_interval = 0.1
 	config.warning_duration = 0.2
-	config.impact_radius = 40.0
+	config.shadow_radius = 32.0
+	config.debris_size = 80.0
+	config.fall_origin_offset = Vector2(120, -90)
+	config.debris_start_scale = 0.25
+	config.shadow_opacity = 0.4
 	config.random_target_chance = 0.0
 	config.forward_target_chance = 1.0
 	config.forward_angle_spread = 0.0
@@ -118,7 +122,7 @@ func _test_config() -> void:
 		"Wall collision positions and shapes must follow arena size and thickness")
 	_expect(arena.safe_zone_bounds().size.is_equal_approx(Vector2(240, 175)),
 		"Safe zone must use the configured width and height ratios")
-	_expect(player.health == 5 and player.speed == 300.0 and hud.health_display.get_child_count() == 5,
+	_expect(player.health == 5 and player.speed == 300.0 and hud.health_bar.max_value == 5 and hud.health_bar.value == 5,
 		"Player properties and HUD lives must use the Resource")
 	_expect(player.get_node("CollisionShape2D").shape.size == Vector2(32, 32),
 		"Player collision size must use the Resource")
@@ -134,7 +138,14 @@ func _test_config() -> void:
 	var fragment := spawner.fragments.get_child(0) as Fragment
 	_expect(fragment.config == config and fragment.warning_timer.wait_time == 0.2,
 		"Spawned fragments must inherit the Resource and warning duration")
-	_expect(fragment.impact_shape.shape.radius == 40.0, "Impact collision must use the configured radius")
+	var debris_size := fragment.debris_visual.texture.get_size() * fragment.debris_visual.scale
+	_expect(is_equal_approx(maxf(debris_size.x, debris_size.y), config.debris_size)
+		and is_equal_approx(fragment.impact_shape.shape.radius, config.shadow_radius),
+		"Debris size and impact radius must follow their respective Resource values")
+	_expect(fragment.falling_visual.position.is_equal_approx(config.fall_origin_offset)
+		and is_equal_approx(fragment.falling_visual.scale.x, config.debris_start_scale)
+		and is_equal_approx(fragment.shadow_visual.modulate.a, config.shadow_opacity),
+		"Fragment visuals must use the configured starting offset, scale, and shadow opacity")
 	_expect(fragment.global_position.is_equal_approx(player.global_position + Vector2(100, 0)),
 		"Target selection must use configured probabilities, angle, and distances")
 	var default_game := GameScene.instantiate() as Game
@@ -145,7 +156,6 @@ func _test_config() -> void:
 		"Custom config must not mutate the default Resource")
 	default_game.queue_free()
 	await process_frame
-	hud.action_button.pressed.emit()
 	spawner.stop()
 	await physics_frame
 	var start := player.position
@@ -155,8 +165,8 @@ func _test_config() -> void:
 	_expect(absf(player.position.x - start.x - 30.0) < 0.01, "Movement must use configured speed")
 	player.take_damage()
 	_expect(is_equal_approx(hud.damage_flash.color.a, 0.7), "Damage flash must use configured opacity")
-	var spent_pip: Control = hud.health_display.get_child(4)
-	_expect(is_equal_approx(spent_pip.modulate.a, 0.1), "Spent health pip must use configured opacity")
+	var health_background := hud.health_bar.get_theme_stylebox(&"background") as StyleBoxFlat
+	_expect(is_equal_approx(health_background.bg_color.a, 0.1), "Empty health bar must use configured opacity")
 	await _ticks(7)
 	_expect(hud.damage_flash.color.a > 0.2 and hud.damage_flash.color.a < 0.4,
 		"Damage flash must use configured fade duration")
@@ -177,7 +187,7 @@ func _test_player() -> void:
 	player.health_changed.connect(func(lives: int) -> void: health_updates.append(lives))
 	player.reset(Vector2(240, 240))
 	var shape: RectangleShape2D = player.get_node("CollisionShape2D").shape
-	_expect(shape.size == Vector2(48, 48), "Player collision shape must be 48 × 48 px")
+	_expect(shape.size == DefaultConfig.player_size, "Player collision shape must match the configured size")
 	_expect(player.health == 3, "Player must start with three lives")
 
 	var movement := {
@@ -204,8 +214,9 @@ func _test_player() -> void:
 	Input.action_release(&"move_down")
 	var displacement := player.global_position - start
 	_expect(is_equal_approx(displacement.x, displacement.y), "Diagonal movement must follow both axes")
-	_expect(absf(displacement.length() - 475.0 * 24.0 / PHYSICS_FPS) < 0.01,
-		"Expected 190 px in 24 ticks at 475 px/s, got %.2f px" % displacement.length())
+	var expected_distance := DefaultConfig.player_speed * 24.0 / PHYSICS_FPS
+	_expect(absf(displacement.length() - expected_distance) < 0.01,
+		"Expected %.2f px in 24 ticks, got %.2f px" % [expected_distance, displacement.length()])
 
 	for index in range(4):
 		player.take_damage()
@@ -223,29 +234,63 @@ func _test_fragment() -> void:
 	root.add_child(player)
 	var victims: Array[Node2D] = []
 	var fragment := _add_fragment(root, player.position)
+	var edge_distance := player.config.player_size.x * 0.5 + fragment.impact_radius()
 	fragment.hit.connect(func(body: Node2D) -> void: victims.append(body))
 	_expect(is_equal_approx(fragment.warning_duration(), 0.85), "Warning duration must be 0.85 s")
-	_expect(fragment.impact_radius() == 75.0, "Impact radius must be 75 px")
-	# Godot clamps a zero Node2D scale to a tiny positive value.
-	_expect(fragment.progress_circle.scale.length() < 0.0001, "Warning must start at the center point")
-	await _ticks(48)
-	_expect(victims.is_empty() and fragment.warning_visual.visible, "Warning must not deal damage")
-	var warning_scale := fragment.progress_circle.scale.x
-	_expect(warning_scale > 0.8 and warning_scale < 1.0, "Warning must grow toward the full radius")
+	_expect(is_equal_approx(fragment.impact_radius(), 24.0), "Impact radius must match the current 48 px shadow")
+	var start := fragment.falling_visual.global_position
+	var start_offset := start - fragment.impact_shape.global_position
+	_expect(start_offset.x > 0.0 and start_offset.y < 0.0,
+		"Debris must start above and to the right of the impact center")
+	var start_scale := fragment.falling_visual.scale.x
+	_expect(start_scale > 0.0 and start_scale < 0.2, "Debris must start small")
+	var shadow_scale := fragment.shadow_visual.scale.x
+	_expect(shadow_scale < 0.0001 and fragment.shadow_visual.visible,
+		"Shadow must start at zero size and grow visibly during the warning")
+	await _ticks(40)
+	_expect(victims.is_empty() and fragment.falling_visual.visible, "Warning must not deal damage")
+	var remaining_distance := fragment.falling_visual.global_position.distance_to(fragment.impact_shape.global_position)
+	_expect(remaining_distance > 1.0 and remaining_distance < start_offset.length(),
+		"Debris must move toward the impact center before landing")
+	_expect(fragment.falling_visual.scale.x > start_scale and fragment.falling_visual.scale.x < 1.0,
+		"Debris must grow during its flight")
+	_expect(fragment.shadow_visual.global_position.is_equal_approx(fragment.impact_shape.global_position)
+		and fragment.shadow_visual.scale.x > shadow_scale, "Shadow must grow in place at the impact center")
+	var tail := fragment.trail_visual.get_point_position(0)
+	var head := fragment.trail_visual.get_point_position(1)
+	_expect(head.is_equal_approx(fragment.falling_visual.position) and not tail.is_equal_approx(head)
+		and tail.distance_to(fragment.to_local(start)) < head.distance_to(fragment.to_local(start))
+		and fragment.trail_visual.modulate.a > 0.0, "The trail must extend behind the moving debris")
 
 	# Move out before impact to check that the query uses the landing-time position.
-	player.position.x += 150.0
-	await _ticks(7)
-	_expect(victims.is_empty() and fragment.impact_visual.visible, "Moving out during the warning must dodge the impact")
-	await _ticks(30)
-	_expect(not is_instance_valid(fragment), "Finished impact animation must free the fragment")
+	player.position.x += edge_distance + 2.0
+	await _ticks(15)
+	_expect(victims.is_empty() and fragment.warning_timer.is_stopped(), "Moving out during the warning must dodge the impact")
+	_expect(fragment.falling_visual.global_position.is_equal_approx(fragment.impact_shape.global_position)
+		and is_zero_approx(fragment.trail_visual.modulate.a),
+		"Debris must reach the impact center and its trail must disappear on landing")
+	var shadow_diameter := fragment.shadow_visual.get_rect().size * fragment.shadow_visual.scale
+	var collision_diameter := Vector2.ONE * (fragment.impact_shape.shape as CircleShape2D).radius * 2.0
+	_expect(shadow_diameter.is_equal_approx(collision_diameter), "Collision must match the shadow at full size")
+	var shadow_color := fragment.shadow_visual.modulate
+	var debris_color := fragment.debris_visual.modulate
+	await _ticks(9)
+	_expect(is_instance_valid(fragment) and fragment.falling_visual.visible
+		and fragment.falling_visual.scale == Vector2.ONE
+		and fragment.shadow_visual.modulate == shadow_color and fragment.debris_visual.modulate == debris_color,
+		"Landed debris and shadow must hold at full size without fading")
+	await _ticks(4)
+	_expect(not is_instance_valid(fragment), "Landed debris must disappear after 0.25 s")
 
-	fragment = _add_fragment(root, player.position - Vector2(98, 0))
+	fragment = _add_fragment(root, player.position - Vector2(edge_distance - 1.0, 0))
+	var second_start_offset := fragment.falling_visual.global_position - fragment.impact_shape.global_position
+	_expect(second_start_offset.is_equal_approx(start_offset),
+		"Debris must start at the same offset from different impact centers")
 	fragment.hit.connect(func(body: Node2D) -> void: victims.append(body))
 	await _ticks(54)
-	_expect(victims == [player], "The circle must hit an overlapping edge of the 48 px player once")
+	_expect(victims == [player], "The circle must hit an overlapping edge of the player once")
 	await _ticks(30)
-	_expect(victims.size() == 1, "The impact animation must not repeat damage")
+	_expect(victims.size() == 1, "Landed debris must not repeat damage")
 	player.queue_free()
 	await process_frame
 
@@ -258,14 +303,17 @@ func _test_round() -> void:
 	var timer := game.round_timer
 	var hud := game.hud
 	var bounds := game.arena.play_bounds()
-	_expect(game.state == Game.State.READY and hud.overlay.visible, "Game must start at its ready screen")
-	_expect(bounds.size == Vector2(1760, 920), "Arena must be 1760 × 920 px")
+	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible and hud.pause_button.visible,
+		"Game must start playing immediately without a start screen")
+	_expect(not timer.is_stopped() and not spawner.spawn_timer.is_stopped() and player.is_physics_processing(),
+		"Auto-start must enable movement and start both timers")
+	_expect(bounds == root.get_visible_rect(), "Default arena must fill the viewport")
+	_expect(hud.get_node("ArenaHUD").get_rect() == bounds, "Floating HUD must align with the arena")
 	_expect(timer.wait_time == 40.0 and spawner.spawn_timer.wait_time == 0.5, "Round and spawn timers must be 40 s and 0.5 s")
-	_expect(hud.health_display.get_child_count() == 3, "HUD must display three lives")
+	_expect(hud.health_bar.max_value == 3 and hud.health_bar.value == 3, "HUD health bar must start full at three lives")
 	_expect(hud.damage_flash.color == Color(1, 0, 0, 0), "Damage flash must start transparent red")
 	_expect(hud.damage_flash.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Damage flash must not block input")
 
-	hud.action_button.pressed.emit()
 	await _ticks(34)
 	var fragments := spawner.fragments
 	_expect(fragments.get_child_count() == 1, "First warning must spawn after 0.5 s")
@@ -276,6 +324,14 @@ func _test_round() -> void:
 		hud.pause_button.pressed.emit()
 		await _ticks(30)
 		_expect(game.state == Game.State.PAUSED and paused, "Pause button must pause the round")
+		var pause_card: Panel = hud.get_node("RoundOverlay/Card")
+		var enter_hint: Label = pause_card.get_node("EnterHint")
+		_expect(hud.overlay.visible and hud.overlay_title.text == "已暂停" and hud.action_button.text == "继续游戏"
+			and not hud.overlay_description.visible and not enter_hint.visible,
+			"Pause card must show only its title and resume button")
+		_expect(pause_card.size.y < enter_hint.get_rect().end.y
+			and pause_card.get_rect().get_center().is_equal_approx(bounds.get_center()),
+			"Pause card must be compact and centered")
 		_expect(timer.time_left == pause_time and fragment.warning_timer.time_left == pause_warning,
 			"Pause must freeze both round and fragment timers")
 		hud.action_button.pressed.emit()
@@ -300,23 +356,24 @@ func _test_round() -> void:
 	_expect(is_zero_approx(hud.damage_flash.color.a), "Damage flash must be transparent after 0.5 s")
 	player.reset(player.global_position)
 	_expect(is_zero_approx(hud.damage_flash.color.a), "Restoring health must not trigger a damage flash")
+	var east_limit := bounds.end.x - player.config.player_size.x * 0.5
+	var wall_ticks := ceili((east_limit - player.position.x) / player.speed * PHYSICS_FPS) + 2
 	Input.action_press(&"move_right")
-	await _ticks(155)
+	await _ticks(wall_ticks)
 	Input.action_release(&"move_right")
-	_expect(absf(player.position.x - (bounds.end.x - 24.0)) < 0.25, "The east wall must stop the player at the arena edge")
+	_expect(absf(player.position.x - east_limit) < 0.25, "The east wall must stop the player at the arena edge")
 
 	for expected_health in [2, 1, 0]:
-		var fragment := _add_fragment(fragments, player.global_position - Vector2(50, 0))
+		var fragment := _add_fragment(fragments, player.global_position - Vector2(40, 0))
 		fragment.hit.connect(spawner.player_hit.emit)
 		await _ticks(54)
 		_expect(player.health == expected_health, "Impact must reduce health to %d" % expected_health)
 		_expect(hud.damage_flash.color.a > 0.4, "Fragment impacts, including lethal damage, must trigger the flash")
-		var spent_pip: Control = hud.health_display.get_child(expected_health)
-		_expect(spent_pip.modulate.a < 0.5, "HUD must dim the spent health pip")
+		_expect(hud.health_bar.value == expected_health, "HUD health bar must show %d remaining lives" % expected_health)
 	_expect(game.state == Game.State.LOST and hud.overlay_title.text == "挑战失败", "Third impact must end the round")
 
 	hud.action_button.pressed.emit()
-	_expect(player.health == 3 and fragments.get_child_count() == 0 and player.position == game.arena.player_spawn.global_position,
+	_expect(player.health == 3 and hud.health_bar.ratio == 1.0 and fragments.get_child_count() == 0 and player.position == game.arena.player_spawn.global_position,
 		"Retry must reset the player and remove old fragments")
 	_expect(is_zero_approx(hud.damage_flash.color.a), "Retry must clear any remaining damage flash")
 	# Keep the real spawn and warning timers running while making this round deterministic.
@@ -334,7 +391,7 @@ func _test_round() -> void:
 	await _ticks(61)
 	_expect(game.state == Game.State.LOST and hud.time_label.text == "00.00" and not game.arena.safe_zone.visible,
 		"Missing the safe zone for 20 s must fail the round and hide the zone")
-	_expect(player.health == 3 and hud.overlay_description.text.contains("安全区"),
+	_expect(player.health == 3 and hud.overlay_description.is_visible_in_tree() and hud.overlay_description.text.contains("安全区"),
 		"Escape timeout must fail even at full health and explain the reason")
 	hud.action_button.pressed.emit()
 	_expect(game.state == Game.State.PLAYING and not hud.overlay.visible and not game.arena.safe_zone.visible,
@@ -357,7 +414,6 @@ func _test_escape() -> void:
 	_expect(is_equal_approx(zone.get_center().x, field.get_center().x) and zone.position.y == field.position.y,
 		"Safe zone must sit at the top center of the playable area")
 	_expect(not game.arena.safe_zone.visible, "Safe zone must be hidden before the escape phase")
-	hud.action_button.pressed.emit()
 	player.position = zone.get_center()
 	await _ticks(2)
 	_expect(game.state == Game.State.PLAYING, "Entering the future zone before 40 s must not win")
@@ -366,7 +422,7 @@ func _test_escape() -> void:
 	var pending_fragment := _add_fragment(spawner.fragments, Vector2(200, 200))
 	game.round_timer.stop()
 	game.round_timer.timeout.emit()
-	_expect(pending_fragment.warning_visual.visible and not pending_fragment.warning_timer.is_stopped(),
+	_expect(pending_fragment.falling_visual.visible and not pending_fragment.warning_timer.is_stopped(),
 		"Existing fragment warnings must continue across the survival-to-escape transition")
 	await _ticks(34)
 	_expect(spawner.fragments.get_child_count() > 0, "Escape must actually generate fragment warnings")
@@ -391,9 +447,12 @@ func _test_escape() -> void:
 	await _ticks(2)
 	_expect(game.state == Game.State.ESCAPING, "Standing outside the safe zone must not win")
 	player.position = game.arena.player_spawn.global_position
+	var travel_ticks := ceili((player.position.y - zone.end.y) / player.speed * PHYSICS_FPS) + 2
+	# Keep spawning active without random hits interrupting the movement check.
+	spawner.fragments.child_entered_tree.connect(func(drop: Fragment) -> void: drop.position = Vector2(200, 200))
 	spawner.start()
 	Input.action_press(&"move_up")
-	await _ticks(55)
+	await _ticks(travel_ticks)
 	Input.action_release(&"move_up")
 	_expect(game.state == Game.State.WON and zone.has_point(player.global_position),
 		"Moving into the safe zone before the deadline must immediately win")

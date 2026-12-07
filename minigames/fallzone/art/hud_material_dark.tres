@@ -42,15 +42,11 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pip"]
-bg_color = Color(0.290196, 0.266667, 0.345098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.8, 0.760784, 0.862745, 1)
-corner_radius_top_left = 5
-corner_radius_bottom_right = 5
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
+bg_color = Color(1, 1, 1, 0.26)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.168627, 0.160784, 0.188235, 1)
@@ -82,9 +78,6 @@ bg_color = Color(0.286275, 0.270588, 0.309804, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
 bg_color = Color(0.815686, 0.737255, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bars"]
-bg_color = Color(0.109804, 0.105882, 0.121569, 1)
-
 [sub_resource type="SystemFont" id="SystemFont_ui"]
 font_names = PackedStringArray("Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "Noto Sans", "Arial")
 
@@ -104,11 +97,12 @@ HUD/colors/error = Color(0.94902, 0.721569, 0.709804, 1)
 HUD/colors/primary = Color(0.815686, 0.737255, 1, 1)
 HUD/colors/secondary = Color(0.8, 0.760784, 0.862745, 1)
 HUD/colors/tertiary = Color(0.937255, 0.721569, 0.784314, 1)
-HealthPip/base_type = &"PanelContainer"
-HealthPip/styles/panel = SubResource("StyleBoxFlat_pip")
-HealthPipLabel/base_type = &"Label"
-HealthPipLabel/colors/font_color = Color(0.890196, 0.866667, 0.941176, 1)
+HealthBar/base_type = &"ProgressBar"
+HealthBar/styles/background = SubResource("StyleBoxFlat_health_background")
+HealthBar/styles/fill = SubResource("StyleBoxFlat_health_fill")
 Label/colors/font_color = Color(0.901961, 0.882353, 0.898039, 1)
+Label/colors/font_outline_color = Color(0.06, 0.05, 0.08, 0.95)
+Label/constants/outline_size = 6
 OverlayCard/base_type = &"Panel"
 OverlayCard/styles/panel = SubResource("StyleBoxFlat_card")
 PrimaryButton/base_type = &"Button"
@@ -124,7 +118,5 @@ ProgressBar/styles/background = SubResource("StyleBoxFlat_bar_background")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_bar_fill")
 SecondaryLabel/base_type = &"Label"
 SecondaryLabel/colors/font_color = Color(0.792157, 0.768627, 0.815686, 1)
-StatusBar/base_type = &"Panel"
-StatusBar/styles/panel = SubResource("StyleBoxFlat_bars")
 WarningLabel/base_type = &"Label"
 WarningLabel/colors/font_color = Color(0.94902, 0.721569, 0.709804, 1)
