@@ -1,61 +1,128 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxkql5p21sdah"]
 
 [ext_resource type="Script" uid="uid://clgmhxs4fy381" path="res://minigames/fallzone/scripts/player.gd" id="1_player"]
-[ext_resource type="Texture2D" uid="uid://dly6s61xxoc0m" path="res://minigames/fallzone/art/square.tres" id="2_square"]
+[ext_resource type="Texture2D" uid="uid://chm72l015uw6h" path="res://minigames/fallzone/art/player.png" id="2_jsnei"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(48, 48)
 
-[sub_resource type="Animation" id="Animation_reset"]
-resource_name = "RESET"
-length = 0.001
-tracks/0/type = "value"
-tracks/0/path = NodePath(".:self_modulate")
-tracks/0/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [Color(0.55, 0.89, 0.87, 1)]}
+[sub_resource type="AtlasTexture" id="AtlasTexture_j44g6"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(0, 215, 826, 823)
 
-[sub_resource type="Animation" id="Animation_hit"]
-resource_name = "hit"
-length = 0.28
-tracks/0/type = "value"
-tracks/0/path = NodePath(".:self_modulate")
-tracks/0/keys = {"times": PackedFloat32Array(0, 0.08, 0.28), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Color(1, 0.45, 0.39, 1), Color(1, 0.45, 0.39, 1), Color(0.55, 0.89, 0.87, 1)]}
+[sub_resource type="AtlasTexture" id="AtlasTexture_g4206"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(826, 215, 826, 823)
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_player"]
-_data = {&"RESET": SubResource("Animation_reset"), &"hit": SubResource("Animation_hit")}
+[sub_resource type="AtlasTexture" id="AtlasTexture_kp1kd"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(1652, 215, 826, 823)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.84, 1, 0.96, 0.65)
-draw_center = false
+[sub_resource type="AtlasTexture" id="AtlasTexture_5oysa"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(0, 1038, 826, 823)
 
-[node name="Player" type="CharacterBody2D"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_lltim"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(826, 1038, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qws22"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(1652, 1038, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_43f0b"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(0, 1861, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jgrco"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(826, 1861, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8o2uu"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(1652, 1861, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvdpy"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(0, 2684, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6x7uv"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(826, 2684, 826, 823)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eomxn"]
+atlas = ExtResource("2_jsnei")
+region = Rect2(1652, 2684, 826, 823)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pr3w8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j44g6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g4206")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kp1kd")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5oysa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lltim")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qws22")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_43f0b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jgrco")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8o2uu")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvdpy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6x7uv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eomxn")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 3.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=1794645405]
 process_physics_priority = -10
 z_index = 2
 collision_layer = 2
-collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_player")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=704106976]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Visual" type="Node2D" parent="."]
-
-[node name="Sprite2D" type="Sprite2D" parent="Visual"]
-self_modulate = Color(0.55, 0.89, 0.87, 1)
-texture = ExtResource("2_square")
-
-[node name="Highlight" type="Panel" parent="Visual/Sprite2D"]
-mouse_filter = 2
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_highlight")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Visual"]
-root_node = NodePath("../Sprite2D")
-libraries = {&"": SubResource("AnimationLibrary_player")}
+[node name="Visual" type="AnimatedSprite2D" parent="." unique_id=750383685]
+sprite_frames = SubResource("SpriteFrames_pr3w8")
+animation = &"walk_right"
