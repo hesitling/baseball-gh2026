@@ -10,6 +10,7 @@ var entries: Array
 var index := 0
 var _root: Control
 var _background: Control
+var _portrait: TextureRect
 var _line: Label
 var _speaker: Label
 var _panel: Panel
@@ -27,6 +28,16 @@ func _ready() -> void:
 	_background = Control.new()
 	_root.add_child(_background)
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait = TextureRect.new()
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_portrait)
+	_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait.anchor_left = 0.66
+	_portrait.anchor_top = 0.04
+	_portrait.offset_right = -24
+	_portrait.offset_top = 0
 	_panel = Panel.new()
 	_root.add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -45,14 +56,6 @@ func _ready() -> void:
 	_line.add_theme_font_size_override("font_size", 45)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if ending == "ordinary":
-		_panel.hide()
-		for color in [Color("c3c4b8"), Color("8b969f"), Color("bcb19b")]:
-			_show_background("exam")
-			_background.modulate = color
-			await get_tree().create_timer(0.25).timeout
-		_background.modulate = Color.WHITE
-		_panel.show()
 	_locked = false
 	_show_entry()
 
@@ -74,6 +77,10 @@ func _input(event: InputEvent) -> void:
 	if _line.visible_characters >= 0 and _line.visible_characters < _line.get_total_character_count():
 		_line.visible_characters = -1
 		return
+	var interlude: Array = entries[index].get("interlude", [])
+	if not interlude.is_empty():
+		_play_interlude(interlude)
+		return
 	index += 1
 	if index >= entries.size():
 		_show_end()
@@ -84,11 +91,33 @@ func _show_entry() -> void:
 	var entry: Dictionary = entries[index]
 	if _stage != entry.background:
 		_show_background(entry.background)
+	_show_portrait(entry.get("portrait", ""))
+	_panel.show()
 	_speaker.text = entry.speaker
 	_line.text = entry.text
 	_line.visible_characters = 0
 	_elapsed = 0.0
 	line_shown.emit(entry.speaker, entry.text)
+
+func _play_interlude(stages: Array) -> void:
+	_locked = true
+	_panel.hide()
+	_portrait.hide()
+	for stage in stages:
+		_show_background(str(stage))
+		await get_tree().create_timer(0.18).timeout
+	index += 1
+	_locked = false
+	_show_entry()
+
+func _show_portrait(stage: String) -> void:
+	var portrait_paths := {
+		"protagonist_future": "res://screens/story/art/endings/protagonist_future.png",
+		"protagonist_final": "res://screens/story/art/endings/protagonist_final.png",
+	}
+	var portrait_path: String = portrait_paths.get(stage, "")
+	_portrait.texture = load(portrait_path) as Texture2D if not portrait_path.is_empty() else null
+	_portrait.visible = _portrait.texture != null
 
 func _show_background(stage: String) -> void:
 	_stage = stage
@@ -102,6 +131,13 @@ func _show_background(stage: String) -> void:
 			"office": "res://screens/story/art/ending_company.png",
 			"rally": "res://screens/story/art/ending_rally.png",
 			"hall": "res://screens/story/art/ending_hall.png",
+			"ordinary_flash_1": "res://screens/story/art/endings/ordinary_flash_1.jpg",
+			"ordinary_flash_2": "res://screens/story/art/endings/ordinary_flash_2.jpg",
+			"ordinary_flash_3": "res://screens/story/art/endings/ordinary_flash_3.jpg",
+			"ordinary_flash_4": "res://screens/story/art/endings/ordinary_flash_4.jpg",
+			"ordinary_flash_5": "res://screens/story/art/endings/ordinary_flash_5.jpg",
+			"ordinary_student": "res://screens/story/art/endings/ordinary_student.jpg",
+			"ordinary_future": "res://screens/story/art/endings/ordinary_future.jpg",
 		}
 		var background_path: String = ending_backgrounds.get(stage, "")
 		if not background_path.is_empty():
