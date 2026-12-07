@@ -96,6 +96,16 @@ func _show_background(stage: String) -> void:
 		_background.remove_child(child)
 		child.queue_free()
 	var texture: Texture2D = background_textures.get(stage)
+	if texture == null:
+		var ending_backgrounds := {
+			"campus": "res://screens/story/art/ending_university.png",
+			"office": "res://screens/story/art/ending_company.png",
+			"rally": "res://screens/story/art/ending_rally.png",
+			"hall": "res://screens/story/art/ending_hall.png",
+		}
+		var background_path: String = ending_backgrounds.get(stage, "")
+		if not background_path.is_empty():
+			texture = load(background_path) as Texture2D
 	if stage == "pool" and texture == null:
 		texture = load("res://screens/story/art/ending_pool.jpg")
 	if texture != null:
