@@ -725,7 +725,7 @@ func _show_death_ending() -> void:
 	ending.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var title := Label.new()
-	title.text = "死亡结局"
+	title.text = "你回家反省了一日"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 48)
