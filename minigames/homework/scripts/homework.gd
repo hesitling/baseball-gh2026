@@ -6,7 +6,7 @@ const RoundState = preload("res://minigames/homework/scripts/homework_round_stat
 const Presenter = preload("res://minigames/homework/scripts/homework_presenter.gd")
 const Action = RoundState.Action
 const Result = RoundState.Result
-const DEATH_MESSAGE_SECONDS := 3.0
+const DEATH_MESSAGE_SECONDS := 4.0
 
 @export var config: Config = preload("res://minigames/homework/resources/game_config.tres")
 
@@ -177,8 +177,7 @@ func _on_teacher_state_changed(watching: bool) -> void:
 
 
 func _update_view(delta: float = 0.0) -> void:
-	var caught := result == Result.CAUGHT
-	camera.update_view(delta, action == Action.LOOK or caught, caught, result_age)
+	camera.update_view(delta, action == Action.LOOK)
 	writing_ink.set_progress(written_seconds / config.target_seconds)
 	_presenter.update_progress(written_seconds)
 	_presenter.update_actions(action == Action.LOOK, action == Action.WRITE)

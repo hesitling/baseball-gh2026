@@ -14,9 +14,6 @@ extends Resource
 @export_group("Camera")
 @export var look_offset := Vector2(0.0, -570.0)
 @export_range(0.1, 20.0, 0.1, "or_greater") var look_speed := 3.8
-@export_range(0.0, 100.0, 0.1, "or_greater", "suffix:px") var shake_strength := 13.0
-@export_range(0.0, 100.0, 0.1, "or_greater") var shake_frequency := 65.0
-@export_range(0.01, 10.0, 0.01, "or_greater", "suffix:s") var shake_duration := 1.0
 
 @export_group("Writing")
 @export var scribble_amplitude := Vector2(8.0, 4.0)
@@ -25,8 +22,6 @@ extends Resource
 
 @export_group("HUD")
 @export_range(0.0, 10.0, 0.01, "or_greater", "suffix:s") var result_delay := 0.8
-@export_range(0.01, 10.0, 0.01, "or_greater", "suffix:s") var death_flash_duration := 0.8
-@export var death_flash_color := Color(0.65, 0.13, 0.09, 0.45)
 
 
 func teacher_duration_range(watching: bool) -> Vector2:

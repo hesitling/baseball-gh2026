@@ -164,14 +164,6 @@ theme_override_font_sizes/font_size = 24
 text = "按住进行抄写"
 vertical_alignment = 1
 
-[node name="DeathFlash" type="ColorRect" parent="." unique_id=1990576362]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 1840.0
-offset_bottom = 1080.0
-mouse_filter = 2
-color = Color(0.65, 0.13, 0.09, 0)
-
 [node name="ResultOverlay" type="Control" parent="." unique_id=2050838126]
 unique_name_in_owner = true
 visible = false
@@ -197,7 +189,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 
 [node name="ResultTitle" type="Label" parent="ResultOverlay/Panel" unique_id=986510645]
-unique_name_in_owner = true
+modulate = Color(0.7254902, 0.8666667, 0.7372549, 1)
 layout_mode = 0
 offset_left = 20.0
 offset_top = 45.0
@@ -207,9 +199,9 @@ theme_override_colors/font_color = Color(0.72549, 0.86667, 0.73725, 1)
 theme_override_font_sizes/font_size = 54
 horizontal_alignment = 1
 vertical_alignment = 1
+text = "作业，补完了！"
 
 [node name="ResultMessage" type="Label" parent="ResultOverlay/Panel" unique_id=588319817]
-unique_name_in_owner = true
 layout_mode = 0
 offset_left = 20.0
 offset_top = 145.0
@@ -219,6 +211,7 @@ theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 29
 horizontal_alignment = 1
 vertical_alignment = 1
+text = "最后一笔落下，终于可以安心听课了。"
 
 [node name="ResultProgress" type="Label" parent="ResultOverlay/Panel" unique_id=1046694037]
 unique_name_in_owner = true
@@ -243,6 +236,7 @@ theme_override_colors/font_color = Color(0.96078, 0.92941, 0.84706, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
+text = "按 Enter 再玩一次"
 
 [node name="PauseOverlay" type="Control" parent="." unique_id=786790221]
 unique_name_in_owner = true
@@ -280,3 +274,32 @@ theme_override_font_sizes/font_size = 26
 text = "回到窗口后继续，请重新按下操作键"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="CaughtLayer" type="CanvasLayer" parent="."]
+layer = 200
+
+[node name="CaughtOverlay" type="ColorRect" parent="CaughtLayer"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CaughtMessage" type="Label" parent="CaughtLayer/CaughtOverlay"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchor_left = 0.1
+anchor_right = 0.9
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("ChineseFont")
+theme_override_font_sizes/font_size = 40
+text = "老师发现了你在抄作业"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

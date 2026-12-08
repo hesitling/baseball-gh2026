@@ -39,15 +39,10 @@ func _run() -> void:
 	config.watching_duration = Vector2(2, 2)
 	config.look_offset = Vector2(20, -200)
 	config.look_speed = 2.0
-	config.shake_strength = 9.0
-	config.shake_frequency = TAU
-	config.shake_duration = 0.5
 	config.scribble_amplitude = Vector2(3, 6)
 	config.scribble_speed = TAU
 	config.ink_row_count = 6
 	config.result_delay = 0.4
-	config.death_flash_duration = 2.0
-	config.death_flash_color = Color(0.8, 0.2, 0.1, 0.6)
 
 	var game = Scene.instantiate()
 	game.config = config
@@ -68,16 +63,9 @@ func _run() -> void:
 	_check(game.writing_ink.ink_material.get_shader_parameter("row_count") == 6.0,
 		"笔迹行数应在 ready 时来自配置")
 
-	# 相机、手部和失败衰减不能保留旧的节点导出值。
-	game.camera.update_view(0.25, true, false, 0.0)
+	game.camera.update_view(0.25, true)
 	_check(game.camera.position.is_equal_approx(game.camera.rest_position + config.look_offset * 0.5),
 		"抬头偏移和速度应来自配置")
-	game.camera.reset()
-	game.camera.update_view(0.0, false, true, 0.25)
-	_check(game.camera.position.is_equal_approx(game.camera.rest_position + Vector2(-4.5, 0)),
-		"震动频率、幅度和衰减时长应来自配置")
-	game.camera.update_view(0.0, false, true, config.shake_duration)
-	_check(game.camera.position.is_equal_approx(game.camera.rest_position), "震动应按配置时长结束")
 	game.hand.update_view(0.25, true)
 	_check(game.hand.position.is_equal_approx(game.hand.rest_position + config.scribble_amplitude),
 		"抄写摆动的速度和幅度应来自配置")
@@ -101,7 +89,7 @@ func _run() -> void:
 	_check(completed[0] == 1, "成功信号应只触发一次")
 	game._process(0.39)
 	_check(not game.hud.result_overlay.visible, "配置的结果延迟前不应显示结算")
-	_check(is_zero_approx(game.hud.get_node("DeathFlash").color.a), "获胜不应触发失败闪屏")
+	_check(not game.hud.caught_overlay.visible, "获胜时不应显示失败提示")
 	game._process(0.02)
 	_check(game.hud.result_overlay.visible, "配置的结果延迟后应显示结算")
 	_check(not game.hud.get_node("ResultOverlay/Panel/RestartHint").visible,
@@ -141,21 +129,32 @@ func _run() -> void:
 	game.teacher.change_state()
 	_key(game, KEY_ENTER, true)
 	_check(game.result == game.Result.CAUGHT, "巡视期间开始抄写应立即失败")
-	game._update_view()
-	_check(game.hud.get_node("DeathFlash").color.is_equal_approx(config.death_flash_color),
-		"失败闪屏初始颜色和透明度应来自配置")
+	var overlay: ColorRect = game.hud.caught_overlay
+	var message: Label = game.hud.caught_message
+	_check(overlay.is_visible_in_tree() and overlay.get_rect() == root.get_visible_rect(),
+		"失败时应立即遮住整个视口")
+	_check(overlay.color == Color.BLACK and message.get_theme_color("font_color") == Color.WHITE,
+		"失败提示应为纯黑背景和白色文字")
+	_check(message.text == "老师发现了你在抄作业" and is_zero_approx(message.modulate.a),
+		"失败文案应从完全透明开始淡入")
 	game._process(0.5)
-	_check(is_equal_approx(game.hud.get_node("DeathFlash").color.a, 0.45),
-		"失败闪屏应按配置时长衰减")
+	_check(is_equal_approx(message.modulate.a, 0.5), "失败文案应在前 1 秒逐渐显现")
 	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	game._process(2.0)
-	_check(game.result_age == 0.5 and is_equal_approx(game.hud.get_node("DeathFlash").color.a, 0.45),
-		"失焦时结算、重开和闪屏计时均应暂停")
+	game._process(5.0)
+	_check(game.result_age == 0.5 and is_equal_approx(message.modulate.a, 0.5),
+		"失焦时应暂停淡入和自动重开计时")
 	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
-	game._process(1.5)
-	_check(is_zero_approx(game.hud.get_node("DeathFlash").color.a), "闪屏应在配置时长结束时消失")
-	game._restart()
-	_check(not game.hud.result_overlay.visible and game.result_age == 0.0, "重开应清空结果表现")
+	game._process(0.5)
+	_check(is_equal_approx(message.modulate.a, 1.0), "失败 1 秒后文案应完全显示")
+	game._process(2.875)
+	_key(game, KEY_ENTER, true)
+	_check(game.result == game.Result.CAUGHT and overlay.visible and not game.hud.result_overlay.visible,
+		"满 4 秒前应继续显示失败提示")
+	game._process(0.125)
+	_check(game.result == game.Result.PLAYING and game.result_age == 0.0 and game.written_seconds == 0.0,
+		"失败满 4 秒应自动重开并清空回合进度")
+	_check(not overlay.visible and is_zero_approx(message.modulate.a), "重开应复位失败画面和淡入效果")
+	_check(game.action == game.Action.IDLE and completed[0] == 1, "失败重开后应回到待机并保留原有通关次数")
 
 	# 不修改磁盘默认资源；两个实例的进度、状态与 shader 参数不串扰。
 	_check(DefaultConfig.target_seconds == 30.0 and DefaultConfig.writing_duration == Vector2(3, 10),
@@ -206,7 +205,7 @@ func _run() -> void:
 		* book.get_rect().get_center()).y
 	var teacher_rest_screen_y: float = (teacher_sprite.get_global_transform_with_canvas()
 		* teacher_sprite.get_rect().get_center()).y
-	other.camera.update_view(0.5 / other.config.look_speed, true, false, 0.0)
+	other.camera.update_view(0.5 / other.config.look_speed, true)
 	other.camera.force_update_scroll()
 	_check(other.camera.position.y < other.camera.rest_position.y,
 		"抬头应通过向上移动相机改变视野")
@@ -216,7 +215,7 @@ func _run() -> void:
 	_check((book.get_global_transform_with_canvas() * book.get_rect().get_center()).y > book_rest_screen_y
 		and (teacher_sprite.get_global_transform_with_canvas() * teacher_sprite.get_rect().get_center()).y > teacher_rest_screen_y,
 		"相机向上移动后桌面应向下退出视野，老师应从黑板上方进入视野")
-	other.camera.update_view(1.0, true, false, 0.0)
+	other.camera.update_view(1.0, true)
 	other.camera.force_update_scroll()
 	var teacher_rect := teacher_sprite.get_global_transform_with_canvas() * teacher_sprite.get_rect()
 	_check(viewport_rect.intersects(teacher_rect), "抬头时老师应进入视野")
@@ -227,9 +226,9 @@ func _run() -> void:
 		and (teacher_sprite.get_global_transform_with_canvas().origin
 		- background_image.get_global_transform_with_canvas().origin).is_equal_approx(initial_teacher_offset),
 		"相机移动时老师、手部和作业本应保持相对背景的位置")
-	other.camera.update_view(1.0, false, false, 0.0)
+	other.camera.update_view(1.0, false)
 	_check(desk.position.is_equal_approx(desk_rest), "松开抬头后桌面应回到原位")
-	other.camera.update_view(1.0, true, false, 0.0)
+	other.camera.update_view(1.0, true)
 	other.camera.reset()
 	_check(desk.position.is_equal_approx(desk_rest)
 		and other.teacher.position.is_equal_approx(teacher_rest), "重开不应改写桌面或老师位置")

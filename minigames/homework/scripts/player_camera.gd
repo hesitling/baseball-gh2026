@@ -1,5 +1,5 @@
 extends Camera2D
-## 只负责抬头过渡和失败震动；观察状态与时间由主控传入。
+## 只负责抬头过渡；观察状态与时间由主控传入。
 
 const Config = preload("res://minigames/homework/scripts/homework_config.gd")
 
@@ -27,10 +27,6 @@ func reset() -> void:
 	position = rest_position
 
 
-func update_view(delta: float, looking: bool, caught: bool, result_age: float) -> void:
+func update_view(delta: float, looking: bool) -> void:
 	look_amount = move_toward(look_amount, 1.0 if looking else 0.0, delta * config.look_speed)
-	var shake := 0.0
-	if caught:
-		var decay := clampf(1.0 - result_age / config.shake_duration, 0.0, 1.0)
-		shake = sin(result_age * config.shake_frequency) * decay * config.shake_strength
-	position = rest_position + config.look_offset * smoothstep(0.0, 1.0, look_amount) + Vector2(-shake, 0.0)
+	position = rest_position + config.look_offset * smoothstep(0.0, 1.0, look_amount)
