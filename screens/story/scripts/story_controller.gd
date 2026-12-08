@@ -19,28 +19,17 @@ const ClassroomBackground = preload("res://screens/story/scripts/classroom_backg
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
 const DiaryShortcut = preload("res://screens/story/scripts/diary_shortcut.gd")
-const CHARACTER_PORTRAITS := {
-	"黄瑶": preload("res://screens/story/art/huang_yao.png"),
-	"陈洁": preload("res://screens/story/art/chen_jie.png"),
-	"路人A": preload("res://screens/story/art/passerby_a.png"),
-	"路人 A": preload("res://screens/story/art/passerby_a.png"),
-	"？？？": preload("res://screens/story/art/huang_yao.png"),
-}
 const EndingPlayer = preload("res://screens/story/scripts/ending_player.gd")
 const CorridorRun = preload("res://screens/story/scripts/corridor_run.gd")
 const CarBackground = preload("res://screens/story/scripts/car_background.gd")
 const DialogicStoryAdapter = preload("res://screens/story/scripts/dialogic_story_adapter.gd")
 const StoryControls = preload("res://screens/story/scripts/story_controls.gd")
 const SPEEDS := [1.0, 1.5, 2.0, 3.0]
-const LETTER_INTERVAL := 0.04
+## 原生文本框在 layout 中的顶部 y（视口高 1080，框高 250，底部边距 20）。
+const NATIVE_TEXTBOX_TOP := 810.0
 const SCENE_FADE_DURATION := 0.35
 @onready var blackout: ColorRect = %Blackout
-@onready var text_box: Panel = %TextBox
-@onready var line: Label = %Line
 @onready var intro_line: Label = %IntroLine
-@onready var speaker: Label = %Speaker
-@onready var protagonist_portrait: TextureRect = %ProtagonistPortrait
-@onready var other_portrait: TextureRect = %OtherPortrait
 @onready var name_card: Control = %NameCard
 @onready var name_input: LineEdit = %NameInput
 @onready var confirm_name: Button = %ConfirmName
@@ -52,7 +41,6 @@ var _story_controls: StoryControls
 var player_name := ""
 var _story_finished := false
 var _text_speed := 1.0
-var _letter_elapsed := 0.0
 var _fallzone: MinigameSession
 var _classroom_playing := false
 var _effect_playing := false
@@ -79,28 +67,18 @@ var _transition_overlay: ColorRect
 var _bat: TextureRect
 var _homework: MinigameSession
 
-func _process(delta: float) -> void:
-	if not text_box.visible or not _is_revealing() or %HistoryDialog.visible or _diary_open:
-		return
-	_letter_elapsed += delta * _text_speed
-	var count := int(_letter_elapsed / LETTER_INTERVAL)
-	if count > 0:
-		_letter_elapsed -= count * LETTER_INTERVAL
-		line.visible_characters = mini(line.visible_characters + count, line.get_total_character_count())
-
-func _is_revealing() -> bool:
-	return line.visible_characters >= 0 and line.visible_characters < line.get_total_character_count()
-
+## 出字由 Dialogic 文本节点负责（event_text.gd + node_dialog_text.gd），这里不再逐帧驱动。
 func _create_transition_overlay() -> void:
 	_transition_layer = CanvasLayer.new()
 	_transition_layer.layer = 1000
-	get_tree().root.add_child(_transition_layer)
 	_transition_overlay = ColorRect.new()
 	_transition_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
 	_transition_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_transition_layer.add_child(_transition_overlay)
 	_transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_transition_overlay.hide()
+	# _ready 阶段 root 仍在装配子节点，延迟挂载避免 add_child 失败。
+	get_tree().root.add_child.call_deferred(_transition_layer)
 
 
 func _exit_tree() -> void:
@@ -137,7 +115,7 @@ func _ready() -> void:
 	_story_adapter.intro_show_requested.connect(_show_intro)
 	_story_adapter.intro_next_requested.connect(_show_text_box)
 	_story_adapter.intro_end_requested.connect(_finish_story)
-	_story_adapter.line_received.connect(_show_line)
+	# 台词由 Dialogic 的文本事件直接绘制到 layout，不再经过 line_received。
 	_story_adapter.school_arrival_requested.connect(_show_school_background)
 	_story_adapter.fallzone_requested.connect(_enter_fallzone)
 	_story_adapter.timeline_finished.connect(_on_timeline_finished)
@@ -146,7 +124,7 @@ func _ready() -> void:
 	_story_adapter.dorm_corridor_requested.connect(_show_dorm_corridor)
 	_story_controls = StoryControls.new()
 	add_child(_story_controls)
-	_story_controls.setup(%SpeedButton, %HistoryButton, %HistoryDialog, %HistoryText, text_box)
+	_story_controls.setup(%SpeedButton, %HistoryButton)
 	_story_controls.set_speeds(SPEEDS)
 	_story_controls.speed_changed.connect(_set_speed)
 	_story_controls.history_requested.connect(_open_history)
@@ -155,30 +133,16 @@ func _ready() -> void:
 	_diary_access.opened.connect(_begin_diary_presentation)
 	_diary_access.closed.connect(_restore_diary_presentation)
 	Dialogic.Inputs.dialogic_action_priority.connect(_block_history_advance)
+	Dialogic.Text.about_to_show_text.connect(_on_about_to_show_text)
 	confirm_name.pressed.connect(_confirm_player_name)
 	resized.connect(_layout_name_card)
 	_layout_name_card()
-	text_box.item_rect_changed.connect(_align_portraits)
-	_align_portraits()
-	protagonist_portrait.hide()
-	other_portrait.hide()
-	speaker.hide()
-	text_box.hide()
 	blackout.show()
 	if skip_homework:
 		_start_after_homework.call_deferred()
 	else:
 		_story_adapter.start_timeline(INTRO_TIMELINE)
 
-func _align_portraits() -> void:
-	if is_instance_valid(_bat):
-		_bat.position = Vector2((size.x - _bat.size.x) * 0.5, text_box.position.y - _bat.size.y)
-	for portrait: TextureRect in [protagonist_portrait, other_portrait]:
-		# 按素材比例确定高度，避免居中缩放留下底部空隙。
-		if portrait.texture != null:
-			var texture_size := portrait.texture.get_size()
-			portrait.size.y = portrait.size.x * texture_size.y / texture_size.x
-		portrait.position.y = text_box.position.y - portrait.size.y
 
 func _input(event: InputEvent) -> void:
 	if _scene_transitioning:
@@ -196,7 +160,7 @@ func _input(event: InputEvent) -> void:
 			_note.queue_free()
 			_note = null
 			_diary_access.unlock()
-			text_box.show()
+			Dialogic.Text.show_textbox()
 			Dialogic.Inputs.handle_input()
 		get_viewport().set_input_as_handled()
 		return
@@ -226,14 +190,7 @@ func _input(event: InputEvent) -> void:
 	if _story_controls.contains_input(event.position):
 		Dialogic.Inputs.action_was_consumed = true
 		return
-	if %HistoryDialog.visible:
-		return
-	# 出字过程中点击只补全当前句，避免同一次点击跳到下一句。
-	if _is_revealing():
-		line.visible_characters = -1
-		Dialogic.Inputs.action_was_consumed = true
-		get_viewport().set_input_as_handled()
-		return
+	# 出字中点击补全当前句由 event_text.gd 自己处理，这里只转发一次输入。
 	Dialogic.Inputs.handle_input()
 	get_viewport().set_input_as_handled()
 
@@ -244,15 +201,10 @@ func _show_intro() -> void:
 func _show_text_box() -> void:
 	blackout.hide()
 	intro_line.hide()
-	text_box.show()
-	_show_line("", "")
-
 func _finish_story() -> void:
 	_story_finished = true
-	text_box.hide()
-	speaker.hide()
-	protagonist_portrait.hide()
-	other_portrait.hide()
+	if Dialogic.Styles.has_active_layout_node():
+		Dialogic.Styles.get_layout_node().hide()
 	name_card.show()
 	mother_prompt.show()
 	_story_adapter.end_timeline()
@@ -392,6 +344,8 @@ func _on_timeline_finished() -> void:
 
 func _set_speed(speed: float) -> void:
 	_text_speed = speed
+	# 原生文本节点的速度由 Dialogic 按 user_speed 缩放，倍速按钮继续生效。
+	Dialogic.Text.update_text_speed(-1, false, -1, speed)
 
 func _start_after_homework() -> void:
 	# 调试跳转模拟抄作业小游戏已通关，直接进入其后的剧情。
@@ -489,7 +443,7 @@ func _show_choices() -> void:
 
 func _preview_choice(words: String) -> void:
 	# 悬停只预览，不将未选择的独白写入剧情回顾。
-	_show_line("你", words, false)
+	_show_native_line("你", words)
 
 func _choose_retaliation() -> void:
 	_choices.hide()
@@ -508,10 +462,7 @@ func _on_diary_event(event: String) -> void:
 	match event:
 		"note_show":
 			_diary_access.hide()
-			text_box.hide()
-			speaker.hide()
-			protagonist_portrait.hide()
-			other_portrait.hide()
+			_hide_native_textbox()
 			_note = TextureRect.new()
 			_note.name = "DormNote"
 			_note.z_index = 50
@@ -542,13 +493,13 @@ func _on_diary_event(event: String) -> void:
 			add_child(diary)
 
 func _prepare_diary(diary: DiaryView) -> void:
-	diary.bottom_margin = size.y - minf(text_box.position.y, speaker.position.y)
+	diary.bottom_margin = size.y - NATIVE_TEXTBOX_TOP
 	_begin_diary_presentation()
 	diary.closed.connect(_restore_diary_presentation)
 
 func _begin_diary_presentation() -> void:
 	_diary_open = true
-	_diary_buttons_visible = text_box.get_node("ButtonContainer").visible
+	_diary_buttons_visible = %SpeedButton.visible
 	_diary_hidden_items.clear()
 	# 阅读时保留背景，其他剧情界面在关闭后按原可见状态恢复。
 	for item in get_children():
@@ -570,7 +521,7 @@ func _begin_diary_presentation() -> void:
 
 func _restore_diary_presentation() -> void:
 	_hide_diary_interruption()
-	text_box.get_node("ButtonContainer").visible = _diary_buttons_visible
+	_speed_button_visible(_diary_buttons_visible)
 	for item in _diary_hidden_items:
 		if is_instance_valid(item):
 			item.show()
@@ -578,16 +529,10 @@ func _restore_diary_presentation() -> void:
 	_diary_open = false
 
 func _show_diary_interruption() -> void:
-	_show_line("陈洁", "*/*///%￥#~，？")
-	line.visible_characters = -1
-	text_box.get_node("ButtonContainer").hide()
-	protagonist_portrait.hide()
-	other_portrait.hide()
-	text_box.show()
+	_show_native_line("陈洁", "*/*///%￥#~，？")
 
 func _hide_diary_interruption() -> void:
-	text_box.hide()
-	speaker.hide()
+	_hide_native_textbox()
 
 func _start_chapter_seven_two() -> void:
 	_diary_open = false
@@ -621,10 +566,7 @@ func _apply_show_dorm_corridor() -> void:
 
 func _start_corridor_run() -> void:
 	_story_finished = true
-	text_box.hide()
-	speaker.hide()
-	protagonist_portrait.hide()
-	other_portrait.hide()
+	_hide_native_textbox()
 	_corridor_run = CorridorRun.new()
 	_corridor_run.background = $DormCorridorBackground
 	_corridor_run.retry_requested.connect(_retry_chapter_eight)
@@ -646,8 +588,7 @@ func _apply_start_chapter_nine() -> void:
 
 
 func _show_ending_choices() -> void:
-	text_box.hide()
-	speaker.hide()
+	_hide_native_textbox()
 	_choices = VBoxContainer.new()
 	_choices.name = "EndingChoices"
 	_choices.z_index = 10
@@ -695,7 +636,6 @@ func _show_baseball_bat() -> void:
 		shape.polygon = PackedVector2Array([Vector2(90, 420), Vector2(130, 420), Vector2(121, 260), Vector2(145, 80), Vector2(140, 25), Vector2(125, 5), Vector2(95, 5), Vector2(80, 25), Vector2(75, 80), Vector2(99, 260)])
 		shape.color = Color("ba8e59")
 		_bat.add_child(shape)
-	_align_portraits()
 
 func _retry_chapter_eight() -> void:
 	_corridor_run.queue_free()
@@ -704,7 +644,7 @@ func _retry_chapter_eight() -> void:
 	_chapter_eight_playing = true
 	_show_text_box()
 	# 从幕八标签重播，不重复教室内的文本6。
-	Dialogic.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT, "chapter_eight")
+	_story_adapter.start_timeline_at.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT, "chapter_eight")
 
 func _return_to_classroom() -> void:
 	_run_scene_transition(_apply_return_to_classroom)
@@ -734,28 +674,60 @@ func _show_death_ending() -> void:
 	await get_tree().create_timer(2.0).timeout
 	get_tree().change_scene_to_file("res://screens/start/scenes/start_screen.tscn")
 
+func _speed_button_visible(value: bool) -> void:
+	%SpeedButton.visible = value
+	%HistoryButton.visible = value
+
+
 func _open_history() -> void:
-	_story_controls.update_history(_history)
+	# 历史记录由 Dialogic History 子系统维护，这里只负责打开其历史层。
+	if Dialogic.has_subsystem("History"):
+		Dialogic.History.open_history()
 
 func _block_history_advance() -> void:
-	if %HistoryDialog.visible or _diary_open or is_instance_valid(_note) or _diary_access.contains_pointer():
+	if _native_history_open() or _diary_open or is_instance_valid(_note) or _diary_access.contains_pointer():
 		Dialogic.Inputs.action_was_consumed = true
 
-func _show_line(who: String, words: String, record_history: bool = true) -> void:
-	if _inside_dorm and words.begins_with("（——这根可以彻底改变") and not is_instance_valid(_bat):
-		_show_baseball_bat()
+## 在原生文本框里临时显示一句台词（用于悬停预览与日记插叙）。
+## 不写入历史，也不推进时间线。
+func _show_native_line(who: String, words: String) -> void:
 	words = words.replace("{player_name}", player_name)
-	speaker.text = who
-	line.text = words
-	line.visible_characters = 0
-	_letter_elapsed = 0.0
-	if record_history and not who.is_empty() and not words.is_empty():
-		_history.append("%s：%s" % [who, words])
-	var has_speaker := not who.is_empty()
-	speaker.visible = has_speaker
-	speaker.visible = has_speaker
-	other_portrait.texture = CHARACTER_PORTRAITS.get(who)
-	_align_portraits()
-	# 父母仅通过台词呈现；宿舍内延续不显示人物的规则。
-	protagonist_portrait.visible = not _inside_dorm and who == "你" and protagonist_portrait.texture != null
-	other_portrait.visible = not _inside_dorm and has_speaker and who not in ["你", "父亲", "母亲"] and other_portrait.texture != null
+	var text_node: Node = Dialogic.Styles.get_first_node_in_layout("dialogic_dialog_text")
+	if text_node == null:
+		return
+	Dialogic.Text.update_name_label(null if who.is_empty() else _get_or_make_character(who))
+	Dialogic.Text.update_dialog_text(words, true)
+	text_node.visible_characters = -1
+	Dialogic.Text.show_textbox(true)
+
+
+func _hide_native_textbox() -> void:
+	Dialogic.Text.hide_textbox(true)
+
+
+## 原生 layout 里没有角色资源时，用运行时角色显示名字（与 event_text.gd 的行为一致）。
+func _get_or_make_character(name: String) -> DialogicCharacter:
+	var ch: DialogicCharacter = DialogicResourceUtil.get_character_resource(name)
+	if ch == null:
+		ch = DialogicCharacter.new()
+		ch.display_name = name
+		ch.set_identifier(name)
+	return ch
+
+func _on_about_to_show_text(info: Dictionary) -> void:
+	# 宿舍内那句棒球棍独白出现时，把物品图放到画面中。
+	if not _inside_dorm or is_instance_valid(_bat):
+		return
+	var text: String = str(info.get("text", ""))
+	if text.begins_with("（——这根可以彻底改变"):
+		_show_baseball_bat()
+
+
+func _native_history_open() -> bool:
+	if not Dialogic.has_subsystem("History"):
+		return false
+	var layer: Node = Dialogic.Styles.get_layout_node()
+	if layer == null:
+		return false
+	var node: Node = layer.find_child("HideHistory", true, false)
+	return node != null and (node as CanvasItem).visible

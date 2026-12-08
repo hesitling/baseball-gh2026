@@ -29,8 +29,12 @@ func _on_timeline_ended() -> void:
 
 
 func start_timeline(path: String) -> void:
-	Dialogic.start_timeline(path)
+	Dialogic.start(path)
 
+
+## 兼容按时间线内 label 重播的调用（如幕八失败重试）。
+func start_timeline_at(path: String, label: String) -> void:
+	Dialogic.start(path, label)
 
 func end_timeline() -> void:
 	Dialogic.end_timeline()

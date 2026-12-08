@@ -22,6 +22,10 @@ Dialogic="*uid://ds2q0uclmolvu"
 [dialogic]
 
 directories/dch_directory={
+"chenjie": "res://characters/chenjie.dch",
+"huangyao": "res://characters/huangyao.dch",
+"passer-by": "res://characters/passer-by.dch",
+"player": "res://characters/player.dch",
 "unit_test_character": "res://addons/dialogic/Tests/Resources/unit_test_character.dch"
 }
 directories/dtl_directory={
@@ -37,10 +41,13 @@ directories/dtl_directory={
 "retaliation": "res://screens/story/timelines/retaliation.dtl",
 "text_six_and_chapter_eight": "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
 }
-layout/style_directory={}
+layout/style_directory={
+"": "res://screens/story/vn_style.tres",
+"Story Style": "res://screens/story/vn_style.tres"
+}
 glossary/default_case_sensitive=true
-layout/style_list=[]
-layout/default_style="Default"
+layout/style_list=PackedStringArray("res://screens/story/vn_style.tres")
+layout/default_style="res://screens/story/vn_style.tres"
 variables={
 "$TIMELINE": {
 "visited": 0
