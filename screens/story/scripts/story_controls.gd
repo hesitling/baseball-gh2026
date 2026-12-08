@@ -13,8 +13,9 @@ var _speeds: Array[float] = []
 func setup(speed_button: OptionButton, history_button: Button) -> void:
 	_speed_button = speed_button
 	_history_button = history_button
-	_speed_button.pressed.connect(_show_speed_popup)
-	_speed_button.item_selected.connect(_select_speed)
+	# OptionButton 自带弹出菜单，不需要也不响应 pressed 信号。
+	# 直接用其 popup 的 id_pressed 拿到选中项。
+	_speed_button.get_popup().id_pressed.connect(_select_speed_id)
 	_history_button.pressed.connect(history_requested.emit)
 	_speed_button.get_popup().add_theme_font_size_override("font_size", 36)
 	_speed_button.resized.connect(_layout)
@@ -27,7 +28,7 @@ func set_speeds(speeds: Array) -> void:
 	for value in speeds:
 		var speed := float(value)
 		_speeds.append(speed)
-		_speed_button.add_item("%.1f 倍" % speed)
+		_speed_button.add_item("%.1f 倍" % speed, _speeds.size() - 1)
 
 
 func contains_input(position: Vector2) -> bool:
@@ -36,13 +37,10 @@ func contains_input(position: Vector2) -> bool:
 	return _speed_button.get_global_rect().has_point(position) or _history_button.get_global_rect().has_point(position)
 
 
-func _show_speed_popup() -> void:
-	_speed_button.show_popup()
-
-
-func _select_speed(index: int) -> void:
-	if index >= 0 and index < _speeds.size():
-		speed_changed.emit(_speeds[index])
+## id_pressed 传的是 item 的 id（我们从 0 开始按顺序添加，id 即索引）。
+func _select_speed_id(id: int) -> void:
+	if id >= 0 and id < _speeds.size():
+		speed_changed.emit(_speeds[id])
 
 
 func _layout() -> void:

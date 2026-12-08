@@ -47,6 +47,7 @@ overrides = {
 "box_panel": "res://screens/story/scenes/textbox_panel.tres",
 "box_size": "Vector2(1180, 250)",
 "name_label_alignment": "0",
+"name_label_box_offset": "Vector2(0, -46)",
 "name_label_box_panel": "res://screens/story/scenes/name_label_panel.tres",
 "name_label_custom_color": "Color(1, 1, 1, 1)",
 "name_label_custom_font_size": "46",
