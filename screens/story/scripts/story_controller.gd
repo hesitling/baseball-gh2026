@@ -149,6 +149,10 @@ func _input(event: InputEvent) -> void:
 		Dialogic.Inputs.action_was_consumed = true
 		get_viewport().set_input_as_handled()
 		return
+	# 历史面板打开时，输入完全交给它的关闭按钮与滚动条，
+	# 这里既不能推进时间线，也不能 set_input_as_handled()。
+	if _native_history_open():
+		return
 	if _diary_open or _diary_access.contains_pointer():
 		return
 	if _ending_open:
@@ -339,6 +343,7 @@ func _on_timeline_finished() -> void:
 	var overlay := IntrusiveTextOverlay.new()
 	add_child(overlay)
 	await overlay.play()
+	overlay.queue_free()
 	_effect_playing = false
 	_diary_pending = true
 
@@ -681,6 +686,9 @@ func _speed_button_visible(value: bool) -> void:
 
 func _open_history() -> void:
 	# 历史记录由 Dialogic History 子系统维护，这里只负责打开其历史层。
+	# 打开会设 Dialogic.paused = true，进而遍历各子系统的 _pause()；
+	# 若 Portraits 里还留着指向已释放节点的条目，_pause() 会崩。先清一遍。
+	_story_adapter.drop_stale_portraits()
 	if Dialogic.has_subsystem("History"):
 		Dialogic.History.open_history()
 

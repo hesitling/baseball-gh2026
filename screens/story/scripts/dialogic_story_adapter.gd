@@ -1,6 +1,8 @@
 extends Node
 ## 将 Dialogic 的字符串事件转换为剧情层可消费的信号。
 
+const DialogicPortraitsGuard = preload("res://screens/story/scripts/dialogic_portraits_guard.gd")
+
 signal intro_show_requested
 signal intro_next_requested
 signal intro_end_requested
@@ -29,25 +31,23 @@ func _on_timeline_ended() -> void:
 
 
 func start_timeline(path: String) -> void:
-	_drop_stale_portraits()
+	drop_stale_portraits()
 	Dialogic.start(path)
 
 
-## 兜底：layout 已被释放、但 Portraits 仍留残留条目时先清掉，
-## 否则 Dialogic 内部 clear() 会在已释放节点上报类型错误。
-func _drop_stale_portraits() -> void:
-	if not Dialogic.has_subsystem("Portraits"):
-		return
-	for identifier: String in Dialogic.Portraits.character_nodes.keys():
-		if not is_instance_valid(Dialogic.Portraits.character_nodes[identifier]):
-			Dialogic.Portraits.character_nodes.clear()
-			Dialogic.Portraits.portraits.clear()
-			return
-
+## 兜底：清理 Dialogic 立绘子系统里指向已释放对象的残留。
+## 两种残留都会让上游在解引用时崩：
+##   - character_nodes 条目整体失效（layout 被 queue_free 之后）
+##   - character_nodes 有效，但 animation_node 元数据指向已释放的动画节点
+## 后者会让 `Dialogic.paused = true`（打开历史面板时）在
+## subsystem_portraits.gd::_pause() 里崩。细节见 DialogicPortraitsGuard。
+func drop_stale_portraits() -> void:
+	DialogicPortraitsGuard.drop_stale_entries(Dialogic)
+	DialogicPortraitsGuard.sanitize_animation_meta(Dialogic)
 
 ## 兼容按时间线内 label 重播的调用（如幕八失败重试）。
 func start_timeline_at(path: String, label: String) -> void:
-	_drop_stale_portraits()
+	drop_stale_portraits()
 	Dialogic.start(path, label)
 
 func end_timeline() -> void:

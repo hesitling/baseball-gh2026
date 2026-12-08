@@ -5,9 +5,11 @@ signal finished
 
 var active := false
 
+
 func _input(_event: InputEvent) -> void:
 	if active:
 		get_viewport().set_input_as_handled()
+
 
 func play() -> void:
 	layer = 1024
@@ -40,4 +42,5 @@ func play() -> void:
 	shield.hide()
 	active = false
 	finished.emit()
-	queue_free()
+	# 不要在这里 queue_free()：调用方 await play() 的续体要等本协程返回，
+	# 自己释放自己会让续体跑在已释放的节点上，_effect_playing 永远不清零。
