@@ -443,7 +443,7 @@ func _show_choices() -> void:
 
 func _preview_choice(words: String) -> void:
 	# 悬停只预览，不将未选择的独白写入剧情回顾。
-	_show_native_line("你", words)
+	_show_native_line("player", words)
 
 func _choose_retaliation() -> void:
 	_choices.hide()
@@ -529,7 +529,7 @@ func _restore_diary_presentation() -> void:
 	_diary_open = false
 
 func _show_diary_interruption() -> void:
-	_show_native_line("陈洁", "*/*///%￥#~，？")
+	_show_native_line("chenjie", "*/*///%￥#~，？")
 
 func _hide_diary_interruption() -> void:
 	_hide_native_textbox()
@@ -714,7 +714,35 @@ func _get_or_make_character(name: String) -> DialogicCharacter:
 		ch.set_identifier(name)
 	return ch
 
+
+## 立绘位置策略：主角在左，其余角色在右。
+## Dialogic 的文本事件只会驱动 SPEAKER 模式容器，这里主动安排位置容器里的立绘。
+const PORTRAITS_HIDDEN_SPEAKERS := ["父亲", "母亲"]
+const PROTAGONIST_NAME := "player"
+
+
+func _sync_portraits(character: DialogicCharacter) -> void:
+	if not Dialogic.has_subsystem("Portraits"):
+		return
+	# 旁白不改变场上立绘，避免画面闪空。
+	if character == null:
+		return
+	if character.portraits.is_empty():
+		Dialogic.Portraits.leave_all_characters("", 0.0)
+		return
+	# 父母只靠台词呈现，宿舍内也不显示人物。
+	if _inside_dorm or character.display_name in PORTRAITS_HIDDEN_SPEAKERS:
+		Dialogic.Portraits.leave_all_characters("", 0.0)
+		return
+	var speaker_slot := "left" if character.get_identifier() == PROTAGONIST_NAME else "right"
+	# 同一位置换了人，先让上一位下场，避免叠在一起。
+	for other: DialogicCharacter in Dialogic.Portraits.get_joined_characters():
+		if other != character and Dialogic.Portraits.portraits.get(other.get_identifier(), {}).get("position_id", "") == speaker_slot:
+			Dialogic.Portraits.leave_character(other, "", 0.0)
+	Dialogic.Portraits.join_character(character, character.default_portrait, speaker_slot, false, 1, "", "", 0.0)
+
 func _on_about_to_show_text(info: Dictionary) -> void:
+	_sync_portraits(info.get("character") as DialogicCharacter)
 	# 宿舍内那句棒球棍独白出现时，把物品图放到画面中。
 	if not _inside_dorm or is_instance_valid(_bat):
 		return

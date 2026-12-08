@@ -1,0 +1,135 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_VN_Portraits/vn_portrait_layer.gd" id="1_layer"]
+[ext_resource type="Script" path="res://addons/dialogic/Modules/Character/node_portrait_container.gd" id="2_container"]
+[ext_resource type="Script" path="res://addons/dialogic/Resources/flex_vector.gd" id="3_flex"]
+
+[sub_resource type="Resource" id="Flex_size"]
+script = ExtResource("3_flex")
+x_value = 0.27173913
+y_value = 0.66666667
+
+[sub_resource type="Resource" id="Flex_origin"]
+script = ExtResource("3_flex")
+x_value = 0.5
+y_value = 1.0
+
+[sub_resource type="Resource" id="Flex_pos_leftmost"]
+script = ExtResource("3_flex")
+x_value = 0.20108696
+y_value = 0.75925926
+
+[sub_resource type="Resource" id="Flex_pos_left"]
+script = ExtResource("3_flex")
+x_value = 0.35054348
+y_value = 0.75925926
+
+[sub_resource type="Resource" id="Flex_pos_center"]
+script = ExtResource("3_flex")
+x_value = 0.5
+y_value = 0.75925926
+
+[sub_resource type="Resource" id="Flex_pos_right"]
+script = ExtResource("3_flex")
+x_value = 0.64945652
+y_value = 0.75925926
+
+[sub_resource type="Resource" id="Flex_pos_rightmost"]
+script = ExtResource("3_flex")
+x_value = 0.79891304
+y_value = 0.75925926
+
+[node name="VN_PortraitLayer" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_layer")
+
+[node name="Portraits" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="leftmost" type="Control" parent="Portraits"]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 100.0
+offset_right = 620.0
+offset_bottom = 820.0
+size = Vector2(500, 720)
+pivot_offset = Vector2(250, 720)
+mouse_filter = 2
+script = ExtResource("2_container")
+container_ids = PackedStringArray("leftmost", "0")
+container_size = SubResource("Flex_size")
+container_position = SubResource("Flex_pos_leftmost")
+container_origin = SubResource("Flex_origin")
+
+[node name="left" type="Control" parent="Portraits"]
+layout_mode = 0
+offset_left = 395.0
+offset_top = 100.0
+offset_right = 895.0
+offset_bottom = 820.0
+size = Vector2(500, 720)
+pivot_offset = Vector2(250, 720)
+mouse_filter = 2
+script = ExtResource("2_container")
+container_ids = PackedStringArray("left", "1")
+container_size = SubResource("Flex_size")
+container_position = SubResource("Flex_pos_left")
+container_origin = SubResource("Flex_origin")
+
+[node name="center" type="Control" parent="Portraits"]
+layout_mode = 0
+offset_left = 670.0
+offset_top = 100.0
+offset_right = 1170.0
+offset_bottom = 820.0
+size = Vector2(500, 720)
+pivot_offset = Vector2(250, 720)
+mouse_filter = 2
+script = ExtResource("2_container")
+container_ids = PackedStringArray("center", "middle", "2")
+container_size = SubResource("Flex_size")
+container_position = SubResource("Flex_pos_center")
+container_origin = SubResource("Flex_origin")
+
+[node name="right" type="Control" parent="Portraits"]
+layout_mode = 0
+offset_left = 945.0
+offset_top = 100.0
+offset_right = 1445.0
+offset_bottom = 820.0
+size = Vector2(500, 720)
+pivot_offset = Vector2(250, 720)
+mouse_filter = 2
+script = ExtResource("2_container")
+container_ids = PackedStringArray("right", "3")
+container_size = SubResource("Flex_size")
+container_position = SubResource("Flex_pos_right")
+container_origin = SubResource("Flex_origin")
+
+[node name="rightmost" type="Control" parent="Portraits"]
+layout_mode = 0
+offset_left = 1220.0
+offset_top = 100.0
+offset_right = 1720.0
+offset_bottom = 820.0
+size = Vector2(500, 720)
+pivot_offset = Vector2(250, 720)
+mouse_filter = 2
+script = ExtResource("2_container")
+container_ids = PackedStringArray("rightmost", "4")
+container_size = SubResource("Flex_size")
+container_position = SubResource("Flex_pos_rightmost")
+container_origin = SubResource("Flex_origin")

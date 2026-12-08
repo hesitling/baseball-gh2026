@@ -24,6 +24,7 @@ Dialogic="*uid://ds2q0uclmolvu"
 directories/dch_directory={
 "chenjie": "res://characters/chenjie.dch",
 "huangyao": "res://characters/huangyao.dch",
+"mystery": "res://characters/mystery.dch",
 "passer-by": "res://characters/passer-by.dch",
 "player": "res://characters/player.dch",
 "unit_test_character": "res://addons/dialogic/Tests/Resources/unit_test_character.dch"
