@@ -59,6 +59,48 @@ theme_override_font_sizes/font_size = 32
 text = "点击任意处开始游戏"
 horizontal_alignment = 1
 
+[node name="DebugCheatPanel" type="PanelContainer" parent="." unique_id=1831305240]
+unique_name_in_owner = true
+visible = false
+z_index = 5
+layout_mode = 0
+offset_left = 40.0
+offset_top = 820.0
+offset_right = 760.0
+offset_bottom = 1030.0
+mouse_filter = 0
+
+[node name="Content" type="VBoxContainer" parent="DebugCheatPanel" unique_id=1831305241]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="DebugCheatPanel/Content" unique_id=1831305242]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "调试跳转（仅 Debug 版）"
+
+[node name="Row" type="HBoxContainer" parent="DebugCheatPanel/Content" unique_id=1831305243]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DebugCheatInput" type="LineEdit" parent="DebugCheatPanel/Content/Row" unique_id=1831305244]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(490, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+placeholder_text = "输入作弊码"
+
+[node name="Submit" type="Button" parent="DebugCheatPanel/Content/Row" unique_id=1831305245]
+custom_minimum_size = Vector2(210, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "跳到抄作业后"
+
+[node name="DebugCheatStatus" type="Label" parent="DebugCheatPanel/Content" unique_id=1831305246]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
 [node name="ExitButton" type="Button" parent="." unique_id=1690488726]
 layout_mode = 0
 offset_left = 40.0

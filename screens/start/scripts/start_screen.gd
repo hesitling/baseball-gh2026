@@ -2,9 +2,14 @@ extends Control
 ## 开始界面流程编排：节点样式和具体表现由子节点脚本负责。
 
 const FALL_ZONE := "res://screens/story/scenes/story_screen.tscn"
+const DEBUG_CHEAT_CODE := "0f144a8e7852325cacd84f532d8399bbc62ae9b2"
+const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
 @onready var exit_dialog: ConfirmationDialog = %ExitDialog
 @onready var dialogue_cycle: Control = %DialogueCycle
 @onready var fade_layer: ColorRect = %FadeLayer
+@onready var debug_cheat_panel: PanelContainer = %DebugCheatPanel
+@onready var debug_cheat_input: LineEdit = %DebugCheatInput
+@onready var debug_cheat_status: Label = %DebugCheatStatus
 var _starting := false
 
 func _ready() -> void:
@@ -16,6 +21,13 @@ func _ready() -> void:
 	exit_dialog.add_theme_font_size_override("title_font_size", 24)
 	exit_dialog.confirmed.connect(_quit_game)
 	exit_dialog.visibility_changed.connect(_pause_dialogue)
+
+	# 作弊入口只在 Debug 导出/运行环境中显示，并在逻辑层再次校验，避免
+	# Release 导出仅靠隐藏 UI 仍然可以触发调试跳转。
+	debug_cheat_panel.visible = OS.is_debug_build()
+	if OS.is_debug_build():
+		debug_cheat_input.text_submitted.connect(_submit_debug_cheat_code)
+		debug_cheat_panel.get_node("Content/Row/Submit").pressed.connect(_submit_debug_cheat_code)
 
 func _exit_tree() -> void:
 	get_tree().auto_accept_quit = true
@@ -44,6 +56,18 @@ func _pause_dialogue() -> void:
 func _quit_game() -> void:
 	get_tree().quit()
 
+func _submit_debug_cheat_code(_submitted_text: String = "") -> void:
+	if not OS.is_debug_build() or _starting:
+		return
+	if debug_cheat_input.text.strip_edges() != DEBUG_CHEAT_CODE:
+		debug_cheat_status.text = "作弊码无效"
+		debug_cheat_input.grab_focus()
+		return
+
+	debug_cheat_status.text = "已启用调试跳转"
+	get_tree().set_meta(DEBUG_SKIP_HOMEWORK_META, true)
+	_start_game()
+
 func _start_game() -> void:
 	_starting = true
 	dialogue_cycle.stop_cycle()
@@ -55,5 +79,6 @@ func _start_game() -> void:
 			_starting = false
 			fade_layer.color.a = 0.0
 			dialogue_cycle.start_cycle()
-			push_error("无法进入坠落区：%s" % error_string(error))
+			get_tree().remove_meta(DEBUG_SKIP_HOMEWORK_META)
+			push_error("无法进入剧情：%s" % error_string(error))
 	)

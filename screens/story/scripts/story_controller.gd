@@ -6,6 +6,8 @@ const CAR_TIMELINE := "res://screens/story/timelines/car.dtl"
 const CLASSROOM_TIMELINE := "res://screens/story/timelines/classroom.dtl"
 const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
+const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
+const DEBUG_PLAYER_NAME := "玩家"
 const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
 const RETALIATION_TIMELINE := "res://screens/story/timelines/retaliation.dtl"
 const CHAPTER_SEVEN_ONE := "res://screens/story/timelines/chapter_seven_one.dtl"
@@ -31,6 +33,7 @@ const DialogicStoryAdapter = preload("res://screens/story/scripts/dialogic_story
 const StoryControls = preload("res://screens/story/scripts/story_controls.gd")
 const SPEEDS := [1.0, 1.5, 2.0, 3.0]
 const LETTER_INTERVAL := 0.04
+const SCENE_FADE_DURATION := 0.35
 @onready var blackout: ColorRect = %Blackout
 @onready var text_box: Panel = %TextBox
 @onready var line: Label = %Line
@@ -70,6 +73,9 @@ var _corridor_run: CorridorRun
 var _inside_dorm := false
 var _chapter_nine_playing := false
 var _ending_open := false
+var _scene_transitioning := false
+var _transition_layer: CanvasLayer
+var _transition_overlay: ColorRect
 var _bat: TextureRect
 var _homework: MinigameSession
 
@@ -85,8 +91,48 @@ func _process(delta: float) -> void:
 func _is_revealing() -> bool:
 	return line.visible_characters >= 0 and line.visible_characters < line.get_total_character_count()
 
+func _create_transition_overlay() -> void:
+	_transition_layer = CanvasLayer.new()
+	_transition_layer.layer = 1000
+	get_tree().root.add_child(_transition_layer)
+	_transition_overlay = ColorRect.new()
+	_transition_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+	_transition_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_transition_layer.add_child(_transition_overlay)
+	_transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_transition_overlay.hide()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_transition_layer):
+		_transition_layer.queue_free()
+
+
+func _run_scene_transition(change: Callable) -> void:
+	if _scene_transitioning:
+		return
+	_scene_transitioning = true
+	_transition_overlay.color = Color(0.0, 0.0, 0.0, 0.0)
+	_transition_overlay.show()
+	var fade_out := create_tween()
+	fade_out.tween_property(_transition_overlay, "color:a", 1.0, SCENE_FADE_DURATION)
+	await fade_out.finished
+	change.call()
+	# 等待一帧，让新背景先完成布局，再开始渐亮。
+	await get_tree().process_frame
+	var fade_in := create_tween()
+	fade_in.tween_property(_transition_overlay, "color:a", 0.0, SCENE_FADE_DURATION)
+	await fade_in.finished
+	_transition_overlay.hide()
+	_scene_transitioning = false
+
+
 func _ready() -> void:
+	_create_transition_overlay()
 	_story_adapter = DialogicStoryAdapter.new()
+	var skip_homework := OS.is_debug_build() and get_tree().has_meta(DEBUG_SKIP_HOMEWORK_META) and bool(get_tree().get_meta(DEBUG_SKIP_HOMEWORK_META))
+	if skip_homework:
+		get_tree().remove_meta(DEBUG_SKIP_HOMEWORK_META)
 	add_child(_story_adapter)
 	_story_adapter.intro_show_requested.connect(_show_intro)
 	_story_adapter.intro_next_requested.connect(_show_text_box)
@@ -119,7 +165,10 @@ func _ready() -> void:
 	speaker.hide()
 	text_box.hide()
 	blackout.show()
-	_story_adapter.start_timeline(INTRO_TIMELINE)
+	if skip_homework:
+		_start_after_homework.call_deferred()
+	else:
+		_story_adapter.start_timeline(INTRO_TIMELINE)
 
 func _align_portraits() -> void:
 	if is_instance_valid(_bat):
@@ -132,6 +181,10 @@ func _align_portraits() -> void:
 		portrait.position.y = text_box.position.y - portrait.size.y
 
 func _input(event: InputEvent) -> void:
+	if _scene_transitioning:
+		Dialogic.Inputs.action_was_consumed = true
+		get_viewport().set_input_as_handled()
+		return
 	if _diary_open or _diary_access.contains_pointer():
 		return
 	if _ending_open:
@@ -213,11 +266,13 @@ func _confirm_player_name() -> void:
 	# 确认后结束编辑并释放焦点，避免输入光标继续闪烁。
 	name_input.release_focus()
 	name_input.editable = false
+	_run_scene_transition(_start_car_scene)
+
+
+func _start_car_scene() -> void:
 	name_card.hide()
 	mother_prompt.hide()
 	$BedroomBackground.hide()
-	blackout.hide()
-	intro_line.hide()
 	# 背景放在 UI 之前，避免遮住剧情框和人物。
 	var car_background := CarBackground.new()
 	car_background.name = "CarBackground"
@@ -228,6 +283,7 @@ func _confirm_player_name() -> void:
 	_show_text_box()
 	# 延后启动，避免确认按钮的同一次点击推进第二幕。
 	_story_adapter.start_timeline.call_deferred(CAR_TIMELINE)
+
 
 func _layout_name_card() -> void:
 	# 保留编辑器设定的缩放，仅在空间不足时等比缩小。
@@ -241,6 +297,10 @@ func _layout_name_card() -> void:
 	mother_prompt.position.x = (size.x - card_width) * 0.5
 
 func _show_school_background() -> void:
+	_run_scene_transition(_apply_school_background)
+
+
+func _apply_school_background() -> void:
 	$CarBackground.hide()
 	var background := TextureRect.new()
 	background.name = "SchoolBackground"
@@ -252,6 +312,7 @@ func _show_school_background() -> void:
 	move_child(background, 0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+
 func _enter_fallzone() -> void:
 	_story_finished = true
 	_story_adapter.end_timeline()
@@ -259,13 +320,22 @@ func _enter_fallzone() -> void:
 	_change_to_fallzone.call_deferred()
 
 func _change_to_fallzone() -> void:
+	_run_scene_transition(_apply_change_to_fallzone)
+
+
+func _apply_change_to_fallzone() -> void:
 	# 保留剧情场景和昵称、回顾记录，小游戏只通过 completed 信号返回。
 	_fallzone = load("res://minigames/fallzone/scenes/fall_zone.tscn").instantiate()
 	_fallzone.completed.connect(_resume_in_classroom, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
 	get_tree().root.add_child(_fallzone)
 
+
 func _resume_in_classroom() -> void:
+	_run_scene_transition(_apply_resume_in_classroom)
+
+
+func _apply_resume_in_classroom() -> void:
 	_fallzone.queue_free()
 	_fallzone = null
 	$SchoolBackground.hide()
@@ -279,6 +349,7 @@ func _resume_in_classroom() -> void:
 	_show_text_box()
 	_classroom_playing = true
 	_story_adapter.start_timeline(CLASSROOM_TIMELINE)
+
 
 func _on_timeline_finished() -> void:
 	if _chapter_nine_playing:
@@ -322,6 +393,24 @@ func _on_timeline_finished() -> void:
 func _set_speed(speed: float) -> void:
 	_text_speed = speed
 
+func _start_after_homework() -> void:
+	# 调试跳转模拟抄作业小游戏已通关，直接进入其后的剧情。
+	player_name = DEBUG_PLAYER_NAME
+	$BedroomBackground.hide()
+	var background := TextureRect.new()
+	background.name = "ClassroomBackground"
+	background.texture = load("res://screens/story/art/classroom.png")
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	move_child(background, 0)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_story_finished = false
+	_show_text_box()
+	_chapter_five_playing = true
+	_story_adapter.start_timeline(CHAPTER_FIVE_TIMELINE)
+
 func _start_chapter_four() -> void:
 	_diary_open = false
 	_diary_access.unlock()
@@ -331,13 +420,22 @@ func _start_chapter_four() -> void:
 	_story_adapter.start_timeline.call_deferred(CHAPTER_FOUR_TIMELINE)
 
 func _enter_homework() -> void:
+	_run_scene_transition(_apply_enter_homework)
+
+
+func _apply_enter_homework() -> void:
 	# 剧情保留昵称、回顾和教室背景，小游戏仅通过通关信号返回。
 	_homework = load("res://minigames/homework/scenes/homework.tscn").instantiate()
 	_homework.completed.connect(_start_chapter_five, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
 	get_tree().root.add_child(_homework)
 
+
 func _start_chapter_five() -> void:
+	_run_scene_transition(_apply_start_chapter_five)
+
+
+func _apply_start_chapter_five() -> void:
 	_homework.queue_free()
 	_homework = null
 	show()
@@ -346,7 +444,12 @@ func _start_chapter_five() -> void:
 	_chapter_five_playing = true
 	_story_adapter.start_timeline(CHAPTER_FIVE_TIMELINE)
 
+
 func _start_chapter_six() -> void:
+	_run_scene_transition(_apply_start_chapter_six)
+
+
+func _apply_start_chapter_six() -> void:
 	$ClassroomBackground.hide()
 	var background := TextureRect.new()
 	background.name = "CafeteriaBackground"
@@ -360,6 +463,7 @@ func _start_chapter_six() -> void:
 	_show_text_box()
 	_chapter_six_playing = true
 	_story_adapter.start_timeline(CHAPTER_SIX_TIMELINE)
+
 
 func _show_choices() -> void:
 	_choices = VBoxContainer.new()
@@ -498,6 +602,10 @@ func _start_text_six() -> void:
 	_story_adapter.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT)
 
 func _show_dorm_corridor() -> void:
+	_run_scene_transition(_apply_show_dorm_corridor)
+
+
+func _apply_show_dorm_corridor() -> void:
 	_chapter_eight_playing = true
 	$ClassroomBackground.hide()
 	var background := TextureRect.new()
@@ -509,6 +617,7 @@ func _show_dorm_corridor() -> void:
 	add_child(background)
 	move_child(background, 0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 
 func _start_corridor_run() -> void:
 	_story_finished = true
@@ -523,6 +632,10 @@ func _start_corridor_run() -> void:
 	add_child(_corridor_run)
 
 func _start_chapter_nine() -> void:
+	_run_scene_transition(_apply_start_chapter_nine)
+
+
+func _apply_start_chapter_nine() -> void:
 	_corridor_run.queue_free()
 	_corridor_run = null
 	_inside_dorm = true
@@ -530,6 +643,7 @@ func _start_chapter_nine() -> void:
 	_show_text_box()
 	_chapter_nine_playing = true
 	_story_adapter.start_timeline(CHAPTER_NINE)
+
 
 func _show_ending_choices() -> void:
 	text_box.hide()
@@ -593,8 +707,13 @@ func _retry_chapter_eight() -> void:
 	Dialogic.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT, "chapter_eight")
 
 func _return_to_classroom() -> void:
+	_run_scene_transition(_apply_return_to_classroom)
+
+
+func _apply_return_to_classroom() -> void:
 	$CafeteriaBackground.hide()
 	$ClassroomBackground.show()
+
 
 func _show_death_ending() -> void:
 	_effect_playing = true
