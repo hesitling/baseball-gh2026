@@ -35,7 +35,7 @@ func show_won(health: int, time_left: float) -> void:
 
 func show_lost(message: String, time_left: float) -> void:
 	_hud.update_time(time_left)
-	_hud.show_overlay("挑战失败", message, "再试一次", &"error")
+	_hud.show_failure_effect(message)
 
 
 func update_time(seconds: float) -> void:

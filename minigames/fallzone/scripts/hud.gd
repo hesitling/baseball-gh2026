@@ -8,6 +8,7 @@ signal pause_requested
 @export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 var _damage_flash_tween: Tween
+var _failure_overlay_tween: Tween
 
 @onready var damage_flash: ColorRect = $DamageFlash
 @onready var time_caption: Label = %TimeCaption
@@ -22,6 +23,7 @@ var _damage_flash_tween: Tween
 @onready var pause_button: Button = %PauseButton
 @onready var _overlay_card: Panel = $RoundOverlay/Card
 @onready var _overlay_shade: ColorRect = $RoundOverlay/Shade
+@onready var failure_overlay: Control = $FailureOverlay
 @onready var _enter_hint: Label = $RoundOverlay/Card/EnterHint
 @onready var _full_card_height := _overlay_card.size.y
 @onready var _full_action_top := action_button.position.y
@@ -105,8 +107,31 @@ func show_overlay(title: String, description: String, action: String, accent: St
 	pause_button.hide()
 	overlay.show()
 
+	overlay.modulate.a = 1.0
+
+func show_failure_effect(message: String) -> void:
+	# 保留失败信息供回顾/测试使用，但用全屏黑底白字替代可点击的失败卡片。
+	show_overlay("挑战失败", message, "再试一次", &"error")
+	overlay.modulate.a = 0.0
+	if _failure_overlay_tween:
+		_failure_overlay_tween.kill()
+	failure_overlay.modulate.a = 0.0
+	failure_overlay.show()
+	_failure_overlay_tween = create_tween()
+	_failure_overlay_tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_failure_overlay_tween.tween_property(failure_overlay, "modulate:a", 1.0, 0.8)
+
+
+func _hide_failure_effect() -> void:
+	if _failure_overlay_tween:
+		_failure_overlay_tween.kill()
+		_failure_overlay_tween = null
+	failure_overlay.modulate.a = 0.0
+	failure_overlay.hide()
+
 
 func hide_overlay() -> void:
+	_hide_failure_effect()
 	overlay.hide()
 	pause_button.show()
 

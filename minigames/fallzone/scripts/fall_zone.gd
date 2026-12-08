@@ -9,10 +9,12 @@ const Config = preload("res://minigames/fallzone/scripts/game_config.gd")
 const RoundState = preload("res://minigames/fallzone/scripts/fall_zone_round_state.gd")
 const Presenter = preload("res://minigames/fallzone/scripts/fall_zone_presenter.gd")
 const State = RoundState.State
+const FAILURE_RESTART_DELAY := 4.0
 
 @export var config: Config = preload("res://minigames/fallzone/resources/game_config.tres")
 
 var _round_state := RoundState.new()
+var _failure_restart_pending := false
 var _presenter := Presenter.new()
 var state:
 	get:
@@ -70,6 +72,7 @@ func _physics_process(_delta: float) -> void:
 func _on_action_requested() -> void:
 	match state:
 		State.READY, State.WON, State.LOST:
+			_failure_restart_pending = false
 			_start_round()
 		State.PAUSED:
 			if _round_state.resume():
@@ -125,6 +128,19 @@ func _on_health_changed(lives: int) -> void:
 		survived += escape_timer.wait_time
 	_finish_round(State.LOST, time_left)
 	_presenter.show_lost("已存活 %.1f 秒，生命耗尽。" % survived, time_left)
+	_schedule_failure_restart()
+
+
+func _schedule_failure_restart() -> void:
+	if _failure_restart_pending:
+		return
+	_failure_restart_pending = true
+	await get_tree().create_timer(FAILURE_RESTART_DELAY).timeout
+	if not is_inside_tree():
+		return
+	if _failure_restart_pending and state == State.LOST:
+		_failure_restart_pending = false
+		_start_round()
 
 
 func _on_round_timeout() -> void:
@@ -152,6 +168,7 @@ func _on_escape_timeout() -> void:
 	arena.safe_zone.hide()
 	_finish_round(State.LOST, 0.0)
 	_presenter.show_lost("未能在 %s 秒内抵达安全区。" % escape_timer.wait_time, 0.0)
+	_schedule_failure_restart()
 
 
 func _finish_round(result: State, time_left: float) -> void:
