@@ -61,6 +61,24 @@ func _label(text: String, font_size: int) -> Label:
 	_surface.add_child(label)
 	return label
 
+func _style_option_button(button: Button) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color.BLACK
+	style.border_color = Color("ff0000")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(0)
+	button.add_theme_stylebox_override("normal", style)
+	var hover := style.duplicate()
+	hover.border_color = Color("ff6666")
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	button.add_theme_stylebox_override("hover_pressed", hover)
+	button.add_theme_color_override("font_color", Color("ff0000"))
+	button.add_theme_color_override("font_hover_color", Color("ff0000"))
+	button.add_theme_color_override("font_pressed_color", Color("ff0000"))
+	button.add_theme_color_override("font_focus_color", Color("ff0000"))
+
 func _show_lost_line() -> void:
 	phase = Phase.LOST
 	var advance := Button.new()
@@ -109,6 +127,7 @@ func _show_question() -> void:
 		button.custom_minimum_size = Vector2(240, 80)
 		button.add_theme_font_size_override("font_size", 34)
 		_options.add_child(button)
+		_style_option_button(button)
 		if caption == "喜欢":
 			button.pressed.connect(_reject_choice.bind(button))
 		else:
@@ -151,18 +170,7 @@ func _answer_button(caption: String) -> Button:
 	button.text = caption
 	button.custom_minimum_size = Vector2(240, 100)
 	button.add_theme_font_size_override("font_size", 34)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("eeeeee")
-	style.border_color = Color("b9bec5")
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(70)
-	button.add_theme_stylebox_override("normal", style)
-	var hover := style.duplicate()
-	hover.border_color = Color("8db3ff")
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("focus", hover)
-	button.add_theme_color_override("font_color", Color("222832"))
-	button.add_theme_color_override("font_hover_color", Color("222832"))
+	_style_option_button(button)
 	return button
 
 func _show_third_question() -> void:
