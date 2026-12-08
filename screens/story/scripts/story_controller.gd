@@ -7,7 +7,7 @@ const CLASSROOM_TIMELINE := "res://screens/story/timelines/classroom.dtl"
 const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
 const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
-const DEBUG_PLAYER_NAME := "玩家"
+const DEBUG_PLAYER_NAME := "何晖"
 const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
 const RETALIATION_TIMELINE := "res://screens/story/timelines/retaliation.dtl"
 const CHAPTER_SEVEN_ONE := "res://screens/story/timelines/chapter_seven_one.dtl"
@@ -38,7 +38,8 @@ const SCENE_FADE_DURATION := 0.35
 var _history: Array[String] = []
 var _story_adapter: DialogicStoryAdapter
 var _story_controls: StoryControls
-var player_name := ""
+## 玩家昵称。与 Dialogic 的 player_name 变量保持同步（默认值见 project.godot 的 dialogic/variables）。
+var player_name := "何晖"
 var _story_finished := false
 var _text_speed := 1.0
 var _fallzone: MinigameSession
@@ -219,6 +220,8 @@ func _confirm_player_name() -> void:
 	if player_name.is_empty():
 		name_input.grab_focus()
 		return
+	# 同步到 Dialogic 变量系统，供 .dtl 时间线里的 {player_name} 解析。
+	Dialogic.VAR.set_variable("player_name", player_name)
 	# 确认后结束编辑并释放焦点，避免输入光标继续闪烁。
 	name_input.release_focus()
 	name_input.editable = false
@@ -355,6 +358,7 @@ func _set_speed(speed: float) -> void:
 func _start_after_homework() -> void:
 	# 调试跳转模拟抄作业小游戏已通关，直接进入其后的剧情。
 	player_name = DEBUG_PLAYER_NAME
+	Dialogic.VAR.set_variable("player_name", player_name)
 	$BedroomBackground.hide()
 	var background := TextureRect.new()
 	background.name = "ClassroomBackground"

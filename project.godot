@@ -53,7 +53,8 @@ variables={
 "$TIMELINE": {
 "visited": 0
 },
-"@CHARACTER": {}
+"@CHARACTER": {},
+"player_name": "何晖"
 }
 text/letter_speed=0.01
 text/initial_text_reveal_skippable=true
