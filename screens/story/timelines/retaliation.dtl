@@ -1,3 +1,4 @@
+audio music -
 [background arg="res://screens/story/art/cafeteria.jpg"]
 player: 我现在高三心态最重要，我是绝不会让她坏我道心的
 player (happy_side): 走，我们回教室阴阳回去
