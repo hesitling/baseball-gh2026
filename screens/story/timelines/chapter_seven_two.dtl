@@ -1,4 +1,4 @@
-audio music "res://screens/story/audio/bgm_scene7_2.ogg"
+audio music "res://screens/story/audio/bgm_scene7_2.ogg" [fade="0.5"]
 [background arg="res://screens/story/art/classroom.png"]
 chenjie (surprised): {player_name}！
 player: 啊，抱歉，刚刚没听清楚你说什么
@@ -44,7 +44,7 @@ mystery: 再见到你的时候，让我轻轻的亲亲你的额头
 mystery: 我们很快就会再见面的，等你哦。
 player: 等等，等等！
 （你眼前黄瑶的脸逐渐变为陈洁）
-audio music -
+audio music - [fade="0.5"]
 player: 陈......陈洁？
 chenjie (confused): 你怎么了，不回家吗？
 player: （你扭头一看，外面刚刚还是正午，现在已经全黑了，墙上的钟表已经是放学时间。）

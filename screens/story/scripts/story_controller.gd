@@ -260,6 +260,7 @@ func _change_to_fallzone() -> void:
 func _apply_change_to_fallzone() -> void:
 	# 保留剧情场景和昵称、回顾记录，小游戏只通过 completed 信号返回。
 	_fallzone = load("res://minigames/fallzone/scenes/fall_zone.tscn").instantiate()
+	Dialogic.Audio.stop_all_channels()
 	_fallzone.completed.connect(_resume_in_classroom, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
 	Dialogic.Styles.get_layout_node().hide()
@@ -353,6 +354,7 @@ func _enter_homework() -> void:
 func _apply_enter_homework() -> void:
 	# 剧情保留昵称、回顾和教室背景，小游戏仅通过通关信号返回。
 	_homework = load("res://minigames/homework/scenes/homework.tscn").instantiate()
+	Dialogic.Audio.stop_all_channels()
 	_homework.completed.connect(_start_chapter_five, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
 	Dialogic.Styles.get_layout_node().hide()

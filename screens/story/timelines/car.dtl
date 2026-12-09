@@ -1,4 +1,4 @@
-audio music "res://screens/story/audio/bgm_car_drive.wav"
+audio music "res://screens/story/audio/bgm_car_drive.wav" [fade="0.5"]
 [background arg="res://screens/story/art/car.png" fade="0.0"]
 player (def): （车外一片乌黑，路灯都没亮几个，很适合睡觉）
 父亲: 你我都知道你妈的脾气，所以我在车上和你说

@@ -1,10 +1,10 @@
-audio music "res://screens/story/audio/bgm_clock_ticks.ogg"
+audio music "res://screens/story/audio/bgm_clock_ticks.ogg" [fade="0.5"]
 [background arg="res://screens/story/art/classroom.png"]
 player: 应该是真的...赌一把，找找再回家。
 （你在座位上静静等待了十分钟，一直注视着墙上的钟表）
 （十分钟后，你拔腿向宿舍楼狂奔，因为父亲还在校外等你，留给你的时间不多了）
 label chapter_eight
-audio music "res://screens/story/audio/bgm_scene6.mp3"
+audio music "res://screens/story/audio/bgm_scene6.mp3" [fade="0.5"]
 [background arg="res://screens/story/art/dorm_corridor.png" fade="0.7" wait="true"]
 [signal arg="dorm_corridor"]
 宿管: 喂！已经要关门了！你是哪个班的我要记你的名字！

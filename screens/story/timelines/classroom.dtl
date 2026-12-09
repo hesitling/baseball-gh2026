@@ -1,4 +1,4 @@
-audio music "res://screens/story/audio/bgm_winter_wonders.ogg"
+audio music "res://screens/story/audio/bgm_winter_wonders.ogg" [fade="0.5"]
 [background arg="res://screens/story/art/classroom.png" fade="0.0"]
 player: （你终于在自己位子上坐下，可刚刚的奔逃让你完全无法平复呼吸）
 player: (喃喃自语)真的，假的，啊......

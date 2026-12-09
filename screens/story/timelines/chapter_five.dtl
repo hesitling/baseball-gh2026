@@ -1,4 +1,4 @@
-audio music -
+audio music - [fade="0.5"]
 [background arg="res://screens/story/art/classroom.png"]
 李老师: 行了，也没什么好讲的了
 李老师: 另外我要说啊，某些同学，自己心里有点数

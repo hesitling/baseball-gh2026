@@ -1,4 +1,3 @@
-audio music "res://screens/story/audio/bgm_winter_wonders.ogg"
 [background arg="res://screens/story/art/classroom.png"]
 chenjie: 喂，{player_name}，喂！
 player (surprised): （回头）哎呦，你干嘛啊，天天坐我后面就知道拿笔杆子戳我

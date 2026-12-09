@@ -1,4 +1,4 @@
-audio music "res://screens/story/audio/bgm_winter_wonders.ogg"
+audio music "res://screens/story/audio/bgm_winter_wonders.ogg" [fade="0.5"]
 [background arg="res://screens/story/art/cafeteria.jpg"]
 chenjie: 哎，你有看到刚刚排队咱身后那个人吗？
 player: 没有欸
