@@ -1,6 +1,7 @@
+[background arg="res://screens/story/art/cafeteria.jpg"]
 player: 我现在高三心态最重要，我是绝不会让她坏我道心的
 player: 走，我们回教室阴阳回去
-[signal arg="branch_classroom"]
+[background arg="res://screens/story/art/classroom.png" fade="0.7" wait="true"]
 chenjie: 她坐那里的，果然又不去吃饭
 player: 来！开团秒跟
 chenjie: 咳咳！（很大声）{player_name}，你为啥不去吃午饭，在这里学习啊！

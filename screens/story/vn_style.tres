@@ -14,7 +14,7 @@
 [sub_resource type="Resource" id="Resource_3dixn"]
 script = ExtResource("2_3b8ue")
 overrides = {
-"canvas_layer": "2",
+"canvas_layer": "-1",
 "global_bg_color": "Color(0.32, 0.32, 0.33, 0.92)",
 "global_font": "res://assets/fonts/SourceHanSansCN-Regular.otf",
 "global_font_color": "Color(0.96, 0.93, 0.86, 1)",

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0aqigk2o3bii"
-path="res://.godot/imported/chenjie_smile.png-777a9e2cb1e1b4f37efab761bf63f3b5.ctex"
+uid="uid://dresraee4fe5o"
+path="res://.godot/imported/chenjie_confused.png-17d7467981b7637feaf6943187a7e7df.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://screens/story/art/chenjie_smile.png"
-dest_files=["res://.godot/imported/chenjie_smile.png-777a9e2cb1e1b4f37efab761bf63f3b5.ctex"]
+source_file="res://screens/story/art/chenjie_confused.png"
+dest_files=["res://.godot/imported/chenjie_confused.png-17d7467981b7637feaf6943187a7e7df.ctex"]
 
 [params]
 

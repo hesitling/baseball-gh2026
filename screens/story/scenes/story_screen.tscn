@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://pe72byx71pay"]
 
 [ext_resource type="Script" uid="uid://dycjxtr7fpx7q" path="res://screens/story/scripts/story_controller.gd" id="1"]
-[ext_resource type="Script" uid="uid://do8tyw1ku51yx" path="res://screens/start/scripts/bedroom_background.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://buhx230867pwr" path="res://screens/story/art/name_card.png" id="4_name_card"]
 [ext_resource type="FontFile" uid="uid://b65ihfjl022ye" path="res://assets/fonts/SourceHanSansCN-Regular.otf" id="ChineseFont"]
 
@@ -34,16 +33,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
-
-[node name="BedroomBackground" type="Control" parent="." unique_id=1631739438]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2")
 
 [node name="Blackout" type="ColorRect" parent="." unique_id=850359457]
 unique_name_in_owner = true

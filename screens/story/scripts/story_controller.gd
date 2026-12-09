@@ -15,13 +15,12 @@ const CHAPTER_SEVEN_TWO := "res://screens/story/timelines/chapter_seven_two.dtl"
 const TEXT_SIX_AND_CHAPTER_EIGHT := "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
 const CHAPTER_NINE := "res://screens/story/timelines/chapter_nine.dtl"
 @export var baseball_bat_texture: Texture2D = preload("res://screens/story/art/baseball_bat.png")
-const ClassroomBackground = preload("res://screens/story/scripts/classroom_background.gd")
 const IntrusiveTextOverlay = preload("res://screens/story/scripts/intrusive_text_overlay.gd")
 const DiaryView = preload("res://screens/story/scripts/diary_view.gd")
 const DiaryShortcut = preload("res://screens/story/scripts/diary_shortcut.gd")
 const EndingPlayer = preload("res://screens/story/scripts/ending_player.gd")
 const CorridorRun = preload("res://screens/story/scripts/corridor_run.gd")
-const CarBackground = preload("res://screens/story/scripts/car_background.gd")
+const DORM_ENTRY_TIMELINE := "res://screens/story/timelines/dorm_entry.dtl"
 const DialogicStoryAdapter = preload("res://screens/story/scripts/dialogic_story_adapter.gd")
 const StoryControls = preload("res://screens/story/scripts/story_controls.gd")
 const SPEEDS := [1.0, 1.5, 2.0, 3.0]
@@ -60,6 +59,7 @@ var _note: TextureRect
 var _chapter_eight_playing := false
 var _corridor_run: CorridorRun
 var _inside_dorm := false
+var _dorm_entry_playing := false
 var _chapter_nine_playing := false
 var _ending_open := false
 var _scene_transitioning := false
@@ -117,12 +117,11 @@ func _ready() -> void:
 	_story_adapter.intro_next_requested.connect(_show_text_box)
 	_story_adapter.intro_end_requested.connect(_finish_story)
 	# 台词由 Dialogic 的文本事件直接绘制到 layout，不再经过 line_received。
-	_story_adapter.school_arrival_requested.connect(_show_school_background)
 	_story_adapter.fallzone_requested.connect(_enter_fallzone)
 	_story_adapter.timeline_finished.connect(_on_timeline_finished)
-	_story_adapter.branch_classroom_requested.connect(_return_to_classroom)
 	_story_adapter.diary_event_received.connect(_on_diary_event)
-	_story_adapter.dorm_corridor_requested.connect(_show_dorm_corridor)
+	_story_adapter.dorm_corridor_requested.connect(func(): _chapter_eight_playing = true)
+	_story_adapter.dorm_door_approach_requested.connect(_approach_dorm_door)
 	_story_controls = StoryControls.new()
 	add_child(_story_controls)
 	_story_controls.setup(%SpeedButton, %HistoryButton)
@@ -208,8 +207,7 @@ func _show_text_box() -> void:
 	intro_line.hide()
 func _finish_story() -> void:
 	_story_finished = true
-	if Dialogic.Styles.has_active_layout_node():
-		Dialogic.Styles.get_layout_node().hide()
+	_hide_native_textbox()
 	name_card.show()
 	mother_prompt.show()
 	_story_adapter.end_timeline()
@@ -231,13 +229,6 @@ func _confirm_player_name() -> void:
 func _start_car_scene() -> void:
 	name_card.hide()
 	mother_prompt.hide()
-	$BedroomBackground.hide()
-	# 背景放在 UI 之前，避免遮住剧情框和人物。
-	var car_background := CarBackground.new()
-	car_background.name = "CarBackground"
-	add_child(car_background)
-	move_child(car_background, 0)
-	car_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_story_finished = false
 	_show_text_box()
 	# 延后启动，避免确认按钮的同一次点击推进第二幕。
@@ -255,22 +246,6 @@ func _layout_name_card() -> void:
 	mother_prompt.size.x = card_width
 	mother_prompt.position.x = (size.x - card_width) * 0.5
 
-func _show_school_background() -> void:
-	_run_scene_transition(_apply_school_background)
-
-
-func _apply_school_background() -> void:
-	$CarBackground.hide()
-	var background := TextureRect.new()
-	background.name = "SchoolBackground"
-	background.texture = load("res://screens/story/art/school_field.jpg")
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	move_child(background, 0)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
 
 func _enter_fallzone() -> void:
 	_story_finished = true
@@ -287,6 +262,7 @@ func _apply_change_to_fallzone() -> void:
 	_fallzone = load("res://minigames/fallzone/scenes/fall_zone.tscn").instantiate()
 	_fallzone.completed.connect(_resume_in_classroom, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
+	Dialogic.Styles.get_layout_node().hide()
 	get_tree().root.add_child(_fallzone)
 
 
@@ -297,12 +273,6 @@ func _resume_in_classroom() -> void:
 func _apply_resume_in_classroom() -> void:
 	_fallzone.queue_free()
 	_fallzone = null
-	$SchoolBackground.hide()
-	var background := ClassroomBackground.new()
-	background.name = "ClassroomBackground"
-	add_child(background)
-	move_child(background, 0)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	show()
 	_story_finished = false
 	_show_text_box()
@@ -311,6 +281,10 @@ func _apply_resume_in_classroom() -> void:
 
 
 func _on_timeline_finished() -> void:
+	if _dorm_entry_playing:
+		_dorm_entry_playing = false
+		_start_chapter_nine.call_deferred()
+		return
 	if _chapter_nine_playing:
 		_chapter_nine_playing = false
 		_show_ending_choices.call_deferred()
@@ -359,16 +333,6 @@ func _start_after_homework() -> void:
 	# 调试跳转模拟抄作业小游戏已通关，直接进入其后的剧情。
 	player_name = DEBUG_PLAYER_NAME
 	Dialogic.VAR.set_variable("player_name", player_name)
-	$BedroomBackground.hide()
-	var background := TextureRect.new()
-	background.name = "ClassroomBackground"
-	background.texture = load("res://screens/story/art/classroom.png")
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	move_child(background, 0)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_story_finished = false
 	_show_text_box()
 	_chapter_five_playing = true
@@ -391,6 +355,7 @@ func _apply_enter_homework() -> void:
 	_homework = load("res://minigames/homework/scenes/homework.tscn").instantiate()
 	_homework.completed.connect(_start_chapter_five, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	hide()
+	Dialogic.Styles.get_layout_node().hide()
 	get_tree().root.add_child(_homework)
 
 
@@ -413,16 +378,6 @@ func _start_chapter_six() -> void:
 
 
 func _apply_start_chapter_six() -> void:
-	$ClassroomBackground.hide()
-	var background := TextureRect.new()
-	background.name = "CafeteriaBackground"
-	background.texture = load("res://screens/story/art/cafeteria.jpg")
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	move_child(background, 0)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_show_text_box()
 	_chapter_six_playing = true
 	_story_adapter.start_timeline(CHAPTER_SIX_TIMELINE)
@@ -512,9 +467,16 @@ func _begin_diary_presentation() -> void:
 	_diary_hidden_items.clear()
 	# 阅读时保留背景，其他剧情界面在关闭后按原可见状态恢复。
 	for item in get_children():
+		if item == Dialogic.Styles.get_layout_node():
+			# Dialogic 背景与前景共享 layout，阅读日记时只隐藏前景层。
+			for foreground in item.get_layers():
+				if foreground is CanvasItem and foreground.name != "BackgroundLayer" and foreground.visible:
+					_diary_hidden_items.append(foreground)
+					foreground.hide()
+			continue
 		if item is EndingPlayer:
 			for foreground in item._root.get_children():
-				if foreground != item._background and foreground.visible:
+				if foreground.visible:
 					_diary_hidden_items.append(foreground)
 					foreground.hide()
 			continue
@@ -555,31 +517,22 @@ func _start_text_six() -> void:
 	# 关闭按钮本次输入处理完毕后，再播放文本6和幕八。
 	_story_adapter.start_timeline.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT)
 
-func _show_dorm_corridor() -> void:
-	_run_scene_transition(_apply_show_dorm_corridor)
+## 门口演出中的背景和等待时间由时间线编排，脚本只负责镜头推进。
+func _start_dorm_entry() -> void:
+	_dorm_entry_playing = true
+	_story_adapter.start_timeline(DORM_ENTRY_TIMELINE)
 
 
-func _apply_show_dorm_corridor() -> void:
-	_chapter_eight_playing = true
-	$ClassroomBackground.hide()
-	var background := TextureRect.new()
-	background.name = "DormCorridorBackground"
-	background.texture = load("res://screens/story/art/dorm_corridor.png")
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	move_child(background, 0)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
+func _approach_dorm_door() -> void:
+	_corridor_run.approach_door()
 
 func _start_corridor_run() -> void:
 	_story_finished = true
 	_hide_native_textbox()
 	_corridor_run = CorridorRun.new()
-	_corridor_run.background = $DormCorridorBackground
+	_corridor_run.background = Dialogic.Backgrounds.get_background_node().image_node
 	_corridor_run.retry_requested.connect(_retry_chapter_eight)
-	_corridor_run.room_entered.connect(_start_chapter_nine, CONNECT_DEFERRED)
+	_corridor_run.door_approach_requested.connect(_start_dorm_entry, CONNECT_DEFERRED)
 	add_child(_corridor_run)
 
 func _start_chapter_nine() -> void:
@@ -654,14 +607,6 @@ func _retry_chapter_eight() -> void:
 	_show_text_box()
 	# 从幕八标签重播，不重复教室内的文本6。
 	_story_adapter.start_timeline_at.call_deferred(TEXT_SIX_AND_CHAPTER_EIGHT, "chapter_eight")
-
-func _return_to_classroom() -> void:
-	_run_scene_transition(_apply_return_to_classroom)
-
-
-func _apply_return_to_classroom() -> void:
-	$CafeteriaBackground.hide()
-	$ClassroomBackground.show()
 
 
 func _show_death_ending() -> void:

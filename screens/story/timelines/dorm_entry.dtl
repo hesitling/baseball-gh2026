@@ -1,0 +1,6 @@
+[background arg="res://screens/story/art/dorm_door.jpg"]
+[signal arg="dorm_door_approach"]
+[wait time="2.4"]
+[background arg="#000000" fade="0.35" wait="true"]
+[wait time="0.8"]
+[background arg="res://screens/story/art/dorm_room.png" fade="0.6" wait="true"]

@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 楼道演出独立处理镜头和限时选择；到达宿舍门口前持续跑动。
 
 signal retry_requested
-signal room_entered
+signal door_approach_requested
 
 enum Phase { RUNNING, LOST, QUESTION, SECOND_QUESTION, THIRD_QUESTION, ENTERING, FAILED }
 var phase := Phase.RUNNING
@@ -200,7 +200,15 @@ func _approach_door() -> void:
 	phase = Phase.ENTERING
 	for child in _surface.get_children():
 		child.hide()
-	background.texture = load("res://screens/story/art/dorm_door.jpg")
+	door_approach_requested.emit()
+
+## 由门口时间线发信号触发；只操作当前背景的镜头，不选择图片。
+func approach_door() -> void:
+	background = Dialogic.Backgrounds.get_background_node().image_node
+	_base_position = background.position
+	_base_scale = background.scale
+	_base_rotation = background.rotation
+	background.pivot_offset = background.size * 0.5
 	background.position = _base_position
 	background.rotation = _base_rotation
 	background.scale = _base_scale
@@ -210,17 +218,6 @@ func _approach_door() -> void:
 		approach.tween_property(background, "scale", _base_scale * zoom, 0.35).set_trans(Tween.TRANS_SINE)
 		approach.tween_interval(0.25)
 	await approach.finished
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	_surface.add_child(black)
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	await get_tree().create_timer(0.8).timeout
-	background.texture = load("res://screens/story/art/dorm_room.png")
-	background.scale = _base_scale
-	var reveal := create_tween()
-	reveal.tween_property(black, "color:a", 0.0, 0.6)
-	await reveal.finished
-	room_entered.emit()
 
 func _fail() -> void:
 	phase = Phase.FAILED

@@ -3,24 +3,28 @@ extends Node
 
 const DialogicPortraitsGuard = preload("res://screens/story/scripts/dialogic_portraits_guard.gd")
 
+var _previous_ending_timeline: DialogicTimeline
 signal intro_show_requested
 signal intro_next_requested
 signal intro_end_requested
 signal line_received(speaker: String, words: String)
-signal school_arrival_requested
 signal fallzone_requested
 signal timeline_finished
-signal branch_classroom_requested
 signal diary_event_received(event: String)
 signal dorm_corridor_requested
+signal dorm_door_approach_requested
 
 
 func _ready() -> void:
+	_previous_ending_timeline = Dialogic.dialog_ending_timeline
+	# 默认结束时间线会清空背景；剧情在姓名输入、日记和选项阶段仍需保留它。
+	Dialogic.dialog_ending_timeline = load("res://screens/story/timelines/story_timeline_end.dtl")
 	Dialogic.signal_event.connect(_on_dialogic_signal)
 	Dialogic.timeline_ended.connect(_on_timeline_ended)
 
 
 func _exit_tree() -> void:
+	Dialogic.dialog_ending_timeline = _previous_ending_timeline
 	if Dialogic.signal_event.is_connected(_on_dialogic_signal):
 		Dialogic.signal_event.disconnect(_on_dialogic_signal)
 	if Dialogic.timeline_ended.is_connected(_on_timeline_ended):
@@ -32,7 +36,16 @@ func _on_timeline_ended() -> void:
 
 func start_timeline(path: String) -> void:
 	drop_stale_portraits()
-	Dialogic.start(path)
+	_own_layout(Dialogic.start(path))
+
+
+## layout 保留背景跨时间线显示，并随剧情场景一起释放。
+func _own_layout(layout: Node) -> void:
+	if not layout.is_node_ready():
+		layout.ready.connect(_own_layout.bind(layout), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		return
+	if layout.get_parent() != get_parent():
+		layout.reparent(get_parent())
 
 
 ## 兜底：清理 Dialogic 立绘子系统里指向已释放对象的残留。
@@ -48,7 +61,7 @@ func drop_stale_portraits() -> void:
 ## 兼容按时间线内 label 重播的调用（如幕八失败重试）。
 func start_timeline_at(path: String, label: String) -> void:
 	drop_stale_portraits()
-	Dialogic.start(path, label)
+	_own_layout(Dialogic.start(path, label))
 
 func end_timeline() -> void:
 	# 必须先撤掉立绘再结束时间线。
@@ -66,7 +79,9 @@ func end_timeline() -> void:
 				var character: DialogicCharacter = DialogicResourceUtil.get_character_resource(identifier)
 				if character != null:
 					Dialogic.Portraits.leave_character(character, "", 0.0)
-	await Dialogic.end_timeline()
+	# signal 事件回调结束后再停止，避免旧事件的 finish() 推进刚启动的结束时间线。
+	Dialogic.end_timeline.call_deferred()
+	await Dialogic.timeline_ended
 
 func _on_dialogic_signal(argument: Variant) -> void:
 	var event := str(argument)
@@ -75,10 +90,8 @@ func _on_dialogic_signal(argument: Variant) -> void:
 			dorm_corridor_requested.emit()
 		"note_show", "diary_second", "diary_third":
 			diary_event_received.emit(event)
-		"branch_classroom":
-			branch_classroom_requested.emit()
-		"school_arrival":
-			school_arrival_requested.emit()
+		"dorm_door_approach":
+			dorm_door_approach_requested.emit()
 		"fallzone_start":
 			fallzone_requested.emit()
 		"intro_show":

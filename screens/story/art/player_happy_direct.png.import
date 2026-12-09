@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btcsb73ve4jcn"
-path="res://.godot/imported/player_smile_a.png-22083f8c5e0b5da8a4308963cf71383f.ctex"
+uid="uid://bh5hf4inewy47"
+path="res://.godot/imported/player_happy_direct.png-918b27ad03804a4651e6fd885ab32a87.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://screens/story/art/player_smile_a.png"
-dest_files=["res://.godot/imported/player_smile_a.png-22083f8c5e0b5da8a4308963cf71383f.ctex"]
+source_file="res://screens/story/art/player_happy_direct.png"
+dest_files=["res://.godot/imported/player_happy_direct.png-918b27ad03804a4651e6fd885ab32a87.ctex"]
 
 [params]
 

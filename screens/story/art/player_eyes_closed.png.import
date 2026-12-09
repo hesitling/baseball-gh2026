@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt1m7vxmwdjhv"
-path="res://.godot/imported/player_unsatisfy.png-12609e94d804fc3bdf15d40c66b7c2bb.ctex"
+uid="uid://c3x4fgbscjf8e"
+path="res://.godot/imported/player_eyes_closed.png-693f51f91b8aa31c67e69607fbcb3d9e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://screens/story/art/player_unsatisfy.png"
-dest_files=["res://.godot/imported/player_unsatisfy.png-12609e94d804fc3bdf15d40c66b7c2bb.ctex"]
+source_file="res://screens/story/art/player_eyes_closed.png"
+dest_files=["res://.godot/imported/player_eyes_closed.png-693f51f91b8aa31c67e69607fbcb3d9e.ctex"]
 
 [params]
 

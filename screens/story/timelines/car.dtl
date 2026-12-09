@@ -1,3 +1,4 @@
+[background arg="res://screens/story/art/car.png"]
 player: （车外一片乌黑，路灯都没亮几个，很适合睡觉）
 父亲: 你我都知道你妈的脾气，所以我在车上和你说
 父亲: 少惹你妈，别在学校里看那些闲书，你自己看看你这几次考的什么样
@@ -9,7 +10,7 @@ player: （闭眼补觉，不再听父亲说话了）
 [wait time="2.0"]
 父亲: 你！哎呀……
 [wait time="2.0"]
-[signal arg="school_arrival"]
+[background arg="res://screens/story/art/school_field.jpg" fade="0.7" wait="true"]
 父亲: 到了，上学去吧
 player: 这就到了？！
 player: （你觉得自己刚闭上眼）

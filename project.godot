@@ -38,8 +38,12 @@ directories/dtl_directory={
 "chapter_seven_two": "res://screens/story/timelines/chapter_seven_two.dtl",
 "chapter_six": "res://screens/story/timelines/chapter_six.dtl",
 "classroom": "res://screens/story/timelines/classroom.dtl",
+"dorm_entry": "res://screens/story/timelines/dorm_entry.dtl",
+"ending_genius": "res://screens/story/timelines/ending_genius.dtl",
+"ending_ordinary": "res://screens/story/timelines/ending_ordinary.dtl",
 "intro": "res://screens/story/timelines/intro.dtl",
 "retaliation": "res://screens/story/timelines/retaliation.dtl",
+"story_timeline_end": "res://screens/story/timelines/story_timeline_end.dtl",
 "text_six_and_chapter_eight": "res://screens/story/timelines/text_six_and_chapter_eight.dtl"
 }
 layout/style_directory={
@@ -89,6 +93,7 @@ audio/channel_defaults={
 }
 }
 history/simple_history_enabled=true
+layout/end_behaviour=2
 
 [display]
 

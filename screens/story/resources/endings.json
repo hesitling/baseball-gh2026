@@ -2,217 +2,170 @@
   "genius": [
     {
       "speaker": "你",
-      "text": "（你感到一阵眩晕，而后发现自己竟然身处教学楼走廊上）",
-      "background": "black"
+      "text": "（你感到一阵眩晕，而后发现自己竟然身处教学楼走廊上）"
     },
     {
       "speaker": "你",
-      "text": "学校里......有修建这么一个泳池吗",
-      "background": "pool"
+      "text": "学校里......有修建这么一个泳池吗"
     },
     {
       "speaker": "你",
-      "text": "头好痛，好热，我想，想凉快一些",
-      "background": "pool"
+      "text": "头好痛，好热，我想，想凉快一些"
     },
     {
       "speaker": "你",
-      "text": "（你跳了下去，在水底见到了前所未有的奇观）",
-      "background": "pool"
+      "text": "（你跳了下去，在水底见到了前所未有的奇观）"
     },
     {
       "speaker": "你",
-      "text": "很荣幸今天作为学生代表在这里发言......",
-      "background": "rally"
+      "text": "很荣幸今天作为学生代表在这里发言......"
     },
     {
       "speaker": "",
-      "text": "（所有人仰视着你）",
-      "background": "rally"
+      "text": "（所有人仰视着你）"
     },
     {
       "speaker": "你",
-      "text": "很荣幸今天作为新生代表在这里发言......",
-      "background": "campus"
+      "text": "很荣幸今天作为新生代表在这里发言......"
     },
     {
       "speaker": "",
-      "text": "（所有人仰视着你）",
-      "background": "campus"
+      "text": "（所有人仰视着你）"
     },
     {
       "speaker": "你",
-      "text": "很荣幸今天能够为学弟学妹们分享我的保研经验......",
-      "background": "hall"
+      "text": "很荣幸今天能够为学弟学妹们分享我的保研经验......"
     },
     {
       "speaker": "",
-      "text": "（所有人仰视着你）",
-      "background": "hall"
+      "text": "（所有人仰视着你）"
     },
     {
       "speaker": "你",
-      "text": "接下来，请大家按照我的话开展相关工作......",
-      "background": "office"
+      "text": "接下来，请大家按照我的话开展相关工作......"
     },
     {
       "speaker": "",
-      "text": "（所有人仰视着你）",
-      "background": "office"
+      "text": "（所有人仰视着你）"
     },
     {
       "speaker": "",
-      "text": "（角落里那个人好眼熟......黄瑶？）",
-      "background": "office"
+      "text": "（角落里那个人好眼熟......黄瑶？）"
     },
     {
       "speaker": "",
-      "text": "（黄瑶扭头看过来，单眼对着你眨了一下，然后笑起来）",
-      "background": "office"
+      "text": "（黄瑶扭头看过来，单眼对着你眨了一下，然后笑起来）"
     },
     {
       "speaker": "？？？",
-      "text": "家族最后一个人正被蚂蚁吃掉",
-      "background": "office"
+      "text": "家族最后一个人正被蚂蚁吃掉"
     },
     {
       "speaker": "你",
-      "text": "你说什么？",
-      "background": "office"
+      "text": "你说什么？"
     },
     {
       "speaker": "？？？",
-      "text": "严监生伸着那两根指头，是什么意思？",
-      "background": "office"
+      "text": "严监生伸着那两根指头，是什么意思？"
     },
     {
       "speaker": "你",
-      "text": "什么意思？",
-      "background": "office"
+      "text": "什么意思？"
     },
     {
       "speaker": "？？？",
-      "text": "你那些被李老师收走的闲书呢？",
-      "background": "office"
+      "text": "你那些被李老师收走的闲书呢？"
     },
     {
       "speaker": "你",
-      "text": "我不要了。",
-      "background": "office"
+      "text": "我不要了。"
     },
     {
       "speaker": "？？？",
-      "text": "你现在获得幸福了吗",
-      "background": "office"
+      "text": "你现在获得幸福了吗"
     },
     {
       "speaker": "你",
-      "text": "我......",
-      "background": "office"
+      "text": "我......"
     },
     {
       "speaker": "你",
-      "text": "我足够顺遂了。",
-      "background": "office"
+      "text": "我足够顺遂了。"
     },
     {
       "speaker": "？？？",
-      "text": "哈哈哈哈哈哈哈哈哈哈哈！",
-      "background": "office"
+      "text": "哈哈哈哈哈哈哈哈哈哈哈！"
     },
     {
       "speaker": "？？？",
-      "text": "挺好的，祝你长寿。",
-      "background": "office"
+      "text": "挺好的，祝你长寿。"
     },
     {
       "speaker": "",
-      "text": "（你看着黄瑶起身，拉开会议室的门离开了）",
-      "background": "office"
+      "text": "（你看着黄瑶起身，拉开会议室的门离开了）"
     },
     {
       "speaker": "",
-      "text": "（她手里捏着你被李老师收走的那本《百年孤独》）",
-      "background": "office"
+      "text": "（她手里捏着你被李老师收走的那本《百年孤独》）"
     }
   ],
   "ordinary": [
     {
       "speaker": "",
-      "text": "2026.11.7\n那之后吗？我的生活并没有变好\n很多时候我还是会畏惧，焦虑，抑郁，伤春悲秋。",
-      "background": "black",
-      "interlude": [
-        "ordinary_flash_1",
-        "ordinary_flash_2",
-        "ordinary_flash_3",
-        "ordinary_flash_4",
-        "ordinary_flash_5"
-      ]
+      "text": "2026.11.7\n那之后吗？我的生活并没有变好\n很多时候我还是会畏惧，焦虑，抑郁，伤春悲秋。"
     },
     {
       "speaker": "",
-      "text": "我考了个正常发挥的水平，果然，大学和我预料的一样，并不是可以摆脱痛苦的地方。",
-      "background": "ordinary_student"
+      "text": "我考了个正常发挥的水平，果然，大学和我预料的一样，并不是可以摆脱痛苦的地方。"
     },
     {
       "speaker": "",
-      "text": "文科生一如既往的难熬，大家拼命的为自己找一条出路，我也是。",
-      "background": "ordinary_student"
+      "text": "文科生一如既往的难熬，大家拼命的为自己找一条出路，我也是。"
     },
     {
       "speaker": "",
-      "text": "我还是会想，如果那个时候我挥动了棒球棒会怎么样，我会不会比现在过的更潇洒肆意，会不会收获更多人的喜欢和爱？会不会更喜欢自己一点？",
-      "background": "ordinary_student"
+      "text": "我还是会想，如果那个时候我挥动了棒球棒会怎么样，我会不会比现在过的更潇洒肆意，会不会收获更多人的喜欢和爱？会不会更喜欢自己一点？"
     },
     {
       "speaker": "",
-      "text": "可我还是喜欢文科，尤其喜欢文学。",
-      "background": "ordinary_student"
+      "text": "可我还是喜欢文科，尤其喜欢文学。"
     },
     {
       "speaker": "",
-      "text": "虽然写不出来东西的时候，感觉自己读书太少的时候，自己都看不下去自己写出来的东西的时候，还是会觉得焦虑难受。",
-      "background": "ordinary_student"
+      "text": "虽然写不出来东西的时候，感觉自己读书太少的时候，自己都看不下去自己写出来的东西的时候，还是会觉得焦虑难受。"
     },
     {
       "speaker": "",
-      "text": "但总有很多时刻，我是幸福的",
-      "background": "ordinary_student"
+      "text": "但总有很多时刻，我是幸福的"
     },
     {
       "speaker": "",
       "text": "至于未来，也许会和我的高中一样，走，跑或者连滚带爬的面对一切",
-      "background": "ordinary_future",
       "portrait": "protagonist_future"
     },
     {
       "speaker": "",
       "text": "时间一直在流逝，我总会将一切渡过的",
-      "background": "ordinary_future",
       "portrait": "protagonist_future"
     },
     {
       "speaker": "",
       "text": "旅途只要开始，就一定会迎来结束，总之要体验完整个生命呀",
-      "background": "ordinary_future",
       "portrait": "protagonist_future"
     },
     {
       "speaker": "",
       "text": "过成什么样子，我都接受",
-      "background": "ordinary_future",
       "portrait": "protagonist_future"
     },
     {
       "speaker": "",
       "text": "好晚了呀，早点睡觉，明天还有早八！",
-      "background": "ordinary_future",
       "portrait": "protagonist_future"
     },
     {
       "speaker": "",
       "text": "屏幕前的你也是。",
-      "background": "ordinary_future",
       "portrait": "protagonist_final"
     }
   ]
