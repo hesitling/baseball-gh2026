@@ -11,3 +11,5 @@ audio music "res://screens/story/audio/bgm_scene6.mp3" [fade="0.5"]
 player: 对不起阿姨我找个东西就走！
 player: （你拔腿就往348跑）
 宿管: 停下，别跑——！
+audio "res://screens/story/audio/sfx_heartbeat.wav"
+audio "res://screens/story/audio/sfx_breathing.mp3"

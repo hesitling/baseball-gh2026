@@ -1,6 +1,8 @@
+audio "res://screens/story/audio/sfx_heartbeat.wav"
 [background arg="res://screens/story/art/dorm_room.png"]
 player (horror): 呼......呼......
 player (horror): （你说不上来这是怎样一种心情，恐惧吗，还是期待？）
+audio "res://screens/story/audio/sfx_door_banging.ogg"
 player (horror): （但总之，你听着宿管砸门的动静，将身子尽力趴在地面上，向床底探出了胳膊）
 player (surprised): ！！
 player (horror): （你碰到了，你抓住了，你一把拽出了那东西）

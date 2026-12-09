@@ -9,6 +9,7 @@ player (horror): （根本没亮的天......又要去上学了）
 player (horror): 我在起床了！我以为我起来了……
 父亲: 来不及了，拿上饭直接走吧！我先下楼把车开过来
 player (angry): （你听见家门发出“砰”一声巨响，实在让你烦躁的很）
+audio "res://screens/story/audio/sfx_door_close.ogg"
 player (angry): （快速将该带的都想办法抓手里，你打算上了车再收拾）
 母亲: 喂！名牌！
 [signal arg="intro_end"]

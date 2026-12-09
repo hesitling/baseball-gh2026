@@ -17,6 +17,7 @@ chenjie (surprised): 她怎么天天这么多事？最打扰同学们课间休�
 chenjie (surprised): {player_name}，你没事吧？是不是又不太舒服？
 player (angry): ……
 chenjie: 你别听她瞎胡说，她狗嘴里能吐出什么象牙？她……
+audio "res://screens/story/audio/sfx_school_bell.mp3"
 （陈洁还没说完，上课铃就打响了，数学老师开始在讲台上滔滔不绝……）
 （这之后上午的课，你都觉得像是在旁观自己的身体上课，而自己只是飘在空中而已，一行字反复看三四遍也看不懂，索性就不看了）
 （就这样，终于到了午饭的时间）

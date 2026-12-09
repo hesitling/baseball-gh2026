@@ -1,5 +1,5 @@
-audio music - [fade="0.5"]
-[background arg="res://screens/story/art/cafeteria.jpg"]
+audio music -
+[background arg="res://screens/story/art/cafeteria.jpg" fade="0.0"]
 player: 算了，我懒得理她，吃完饭我们回去吧
 chenjie: 好哦好哦
 [background arg="res://screens/story/art/classroom.png" fade="0.7" wait="true"]
@@ -8,7 +8,7 @@ player (surprised): （你发现一张小纸条夹在日记本里）
 [signal arg="note_show"]
 [wait_input hide_text="false"]
 player (horror): ？？！
-audio music "res://screens/story/audio/bgm_scene7_2.ogg" [fade="0.5"]
+audio music "res://screens/story/audio/bgm_scene7_2.ogg"
 chenjie: 怎么了，你在看什么？
 player (eyes_closed): 没，没什么。
 player: （你尽力压制着自己复杂激动的心情，写下日记）

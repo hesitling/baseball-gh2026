@@ -23,4 +23,5 @@ player (horror): （熟悉的感觉涌上来，眼前的教学楼似乎高山一
 player (horror): （眩晕 想吐 恐惧）
 player (horror): 只是幻觉吧......只是，可是那楼不是裂了吗，不不不别自作多情，快去教室吧
 player (horror): 可是它要砸死我了啊！！！
+audio "res://screens/story/audio/sfx_explosion_08b.ogg"
 [signal arg="fallzone_start"]
