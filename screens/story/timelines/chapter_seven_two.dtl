@@ -1,42 +1,42 @@
 [background arg="res://screens/story/art/classroom.png"]
-chenjie: {player_name}！
+chenjie (surprised): {player_name}！
 player: 啊，抱歉，刚刚没听清楚你说什么
-chenjie: 你没事吧？你浑身都在抖
-player: 我没事，陈洁，你也要幸福了
-chenjie: 什么？
-player: 你看啊！
-player: （你把纸条递给陈洁）
-chenjie: 这…这上面什么也没有啊
+chenjie (confused): 你没事吧？你浑身都在抖
+player (horror): 我没事，陈洁，你也要幸福了
+chenjie (confused): 什么？
+player (happy_side): 你看啊！
+player (happy_side): （你把纸条递给陈洁）
+chenjie (confused): 这…这上面什么也没有啊
 mystery: 她肯定什么也看不到啊
-player: 谁？！
+player (angry): 谁？！
 huangyao: 我呀，她这种呆瓜根本不知道棒球棍的好，你跟她说她肯定听不懂
-chenjie: 关你屁事！暗地里坏话讲够了现在敢舞到脸上来了！？
+chenjie (surprised): 关你屁事！暗地里坏话讲够了现在敢舞到脸上来了！？
 huangyao: 晚上下了晚自习直接去宿舍是找不到的，你得等十分钟再走
-chenjie: 你神经病吧，我们又不用那什么劳什子棒球棍，跟别人推销去！
-player: 什么意思？
+chenjie (surprised): 你神经病吧，我们又不用那什么劳什子棒球棍，跟别人推销去！
+player (disgust): 什么意思？
 huangyao: （笑了一声）就是说，这是让棒球棍现身的方法。
-chenjie: 你...你真要去找？你真要用？你疯了吧？
+chenjie (surprised): 你...你真要去找？你真要用？你疯了吧？
 huangyao: 有什么不可以的？理科天才啊，只要有了那个棒球棍，所有人都会用那么羡慕的眼光看着你
 huangyao: 父母再也不会说你不争气，亲戚朋友的饭局上你们一家就是最得意的，你再也不用为未来焦虑，考上更好的大学见到更好的人，将来一个月，哦不，一年年薪上百万
 huangyao: 你就一点也不心动吗？还是说，你根本体会不了你朋友的痛苦？
-chenjie: 你胡扯！{player_name}，你别听她瞎说，你想想隔壁班的......
+chenjie (surprised): 你胡扯！{player_name}，你别听她瞎说，你想想隔壁班的......
 [wait time="3.0"]
 huangyao: 其实我还听说过用了就能写出传世之作变成文学大家的美工刀
 huangyao: 写出镇圈同人神作也自然不在话下
-chenjie: ......
+chenjie (confused): ......
 huangyao: 怎么样，如果天才你不想当，那传奇文手呢？不心动吗
 player: 那你，那你自己为什么不用棒球棍
 huangyao: 我用过呀。
 huangyao: 你真是一点也不关心我，我好难过呀，我曾经考过咱们班第一的
 huangyao: 你忘了吗？你妈妈质问你为什么连我都考不过。你哭着和妈妈说我一定是抄的
-player: 你闭嘴！你怎么知道的？！
+player (horror): 你闭嘴！你怎么知道的？！
 huangyao: 但是凡事都要有个度，我只轻轻的用了一下棒球棍，反正我对现实生活没什么焦虑，用用玩玩罢了
 player: 你究竟是怎么找到棒球棍的？也是在宿舍床底吗？
 huangyao: 遇到鬼打墙了不要怕。我接下来说的你听好
 huangyao: 有人问你还喜欢文学吗，你就说不；问你愿意为了幸福有所割舍吗，你说愿意；问你准备好成为天才了吗，你说准备好了。
 player: 什么...什么意思？你怎么知道这些？你为什么要告诉我！
 huangyao: 只是欣赏你呀，只是爱你，只是希望你不要再痛苦了，永远幸福下去呀
-player: 你不是黄瑶！她没这个脑子！你好恶心！
+player (horror): 你不是黄瑶！她没这个脑子！你好恶心！
 mystery: 我可没承认过我是黄瑶，只是你觉得我是。
 mystery: 噗，哈哈哈哈哈哈哈——瞧你那样子，真可爱。
 mystery: 再见到你的时候，让我轻轻的亲亲你的额头
@@ -44,18 +44,18 @@ mystery: 我们很快就会再见面的，等你哦。
 player: 等等，等等！
 （你眼前黄瑶的脸逐渐变为陈洁）
 player: 陈......陈洁？
-chenjie: 你怎么了，不回家吗？
+chenjie (confused): 你怎么了，不回家吗？
 player: （你扭头一看，外面刚刚还是正午，现在已经全黑了，墙上的钟表已经是放学时间。）
 player: 已经到，放学时间了？
-chenjie: 对啊，你今天一整个下午和晚上都魂不守舍的，我问你需不需要休息，你说你没事。
-chenjie: 你真的没事吗？我不是说你的意思啊，我是说，你的症状是不是更严重了？真的不需要休息一段时间吗？我很担心你。
+chenjie (confused): 对啊，你今天一整个下午和晚上都魂不守舍的，我问你需不需要休息，你说你没事。
+chenjie (confused): 你真的没事吗？我不是说你的意思啊，我是说，你的症状是不是更严重了？真的不需要休息一段时间吗？我很担心你。
 player: 都是幻觉吗？那那个小纸片呢？
 player: （你开始四处翻找你的日记本）
-chenjie: 应该是幻觉，但是我有点来不及洗漱了。
+chenjie (confused): 应该是幻觉，但是我有点来不及洗漱了。
 chenjie: 对不起我得先走了，但你看起来真的很疲惫，明天休息一下吧？你要找什么明天我帮你找。我宿舍里有偷藏的手机，我们可以联系的呀
 player: （还在嘴里念念有词的翻找）
-chenjie: 唉......（离开了教室）
-player: 找到了！
-player: （你手忙脚乱的打开了日记本，那张小纸条从日记本里调出来，随之而来的还有几行不属于你的字迹）
+chenjie (confused): 唉......（离开了教室）
+player (happy_side): 找到了！
+player (happy_side): （你手忙脚乱的打开了日记本，那张小纸条从日记本里调出来，随之而来的还有几行不属于你的字迹）
 [signal arg="diary_third"]
 [wait_input hide_text="false"]

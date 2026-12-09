@@ -3,12 +3,12 @@ player: 算了，我懒得理她，吃完饭我们回去吧
 chenjie: 好哦好哦
 [background arg="res://screens/story/art/classroom.png" fade="0.7" wait="true"]
 player: （打开日记本，正打算记些东西）嗯？
-player: （你发现一张小纸条夹在日记本里）
+player (surprised): （你发现一张小纸条夹在日记本里）
 [signal arg="note_show"]
 [wait_input hide_text="false"]
-player: ？？！
+player (horror): ？？！
 chenjie: 怎么了，你在看什么？
-player: 没，没什么。
+player (eyes_closed): 没，没什么。
 player: （你尽力压制着自己复杂激动的心情，写下日记）
 [signal arg="diary_second"]
 [wait_input hide_text="false"]

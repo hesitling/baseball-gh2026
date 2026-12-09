@@ -1,8 +1,13 @@
-[background arg="res://screens/story/art/classroom.png"]
+[background arg="res://screens/story/art/classroom.png" fade="0.0"]
 player: （你终于在自己位子上坐下，可刚刚的奔逃让你完全无法平复呼吸）
 player: (喃喃自语)真的，假的，啊......
 player: （仍然呼吸又浅又急，像被冷到了一样控制不住的发抖）
 player: ......
+player: 景观社会……百年孤独……
+player: （你的桌洞里塞了许多你喜欢的，你还没读完的书，你的日记本就夹在它们之中）
+player: （你想找出日记本来，记录下今早发生的一切）
+player: （你又想起来自己刚被老师收走的那本《百年孤独》，顿感痛惜）
+player: （正当你找不到日记本时，你的前桌戳了戳你）
 前桌: 这是你日记本吧？掉我这里来了
 [wait time="2.0"]
 player: 啊，谢谢

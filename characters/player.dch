@@ -17,9 +17,72 @@
 &"nicknames": [""],
 &"offset": Vector2(0, 0),
 &"portraits": {
+"angry": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_angry.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
 "def": {
 "export_overrides": {
 "image": "\"res://screens/story/art/protagonist.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"disgust": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_disgust.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"eyes_closed": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_eyes_closed.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"happy": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_happy_direct.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"happy_side": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_happy_side.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"horror": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_horror.png\""
+},
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1.0,
+"scene": ""
+},
+"surprised": {
+"export_overrides": {
+"image": "\"res://screens/story/art/player_surprised.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

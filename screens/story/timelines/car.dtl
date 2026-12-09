@@ -1,25 +1,25 @@
-[background arg="res://screens/story/art/car.png"]
-player: （车外一片乌黑，路灯都没亮几个，很适合睡觉）
+[background arg="res://screens/story/art/car.png" fade="0.0"]
+player (def): （车外一片乌黑，路灯都没亮几个，很适合睡觉）
 父亲: 你我都知道你妈的脾气，所以我在车上和你说
 父亲: 少惹你妈，别在学校里看那些闲书，你自己看看你这几次考的什么样
-player: ……
+player (eyes_closed): ……
 父亲: 那个数学辅导，两个小时的钱你妈几天挣得回来？你觉得要是没效果就……
 [wait time="2.0"]
-player: 不上了不上了行了吧！这个学我也不想上了！
-player: （闭眼补觉，不再听父亲说话了）
+player (angry): 不上了不上了行了吧！这个学我也不想上了！
+player (eyes_closed): （闭眼补觉，不再听父亲说话了）
 [wait time="2.0"]
 父亲: 你！哎呀……
 [wait time="2.0"]
 [background arg="res://screens/story/art/school_field.jpg" fade="0.7" wait="true"]
 父亲: 到了，上学去吧
-player: 这就到了？！
-player: （你觉得自己刚闭上眼）
+player (horror): 这就到了？！
+player (horror): （你觉得自己刚闭上眼）
 父亲: 难受的时候要坚持，不要动不动就给爸爸妈妈打电话，我们也帮不上你
-player: （你不愿再听下去，便下车了，但你困得睁不开眼，甚至想闭着眼走路）
-player: （反正到底教学楼要穿过的那一段路只是操场，没什么台阶）
-player: 等，等等......
-player: （熟悉的感觉涌上来，眼前的教学楼似乎高山一般朝你压下来，你感到自己的腿软了）
-player: （眩晕 想吐 恐惧）
-player: 只是幻觉吧......只是，可是那楼不是裂了吗，不不不别自作多情，快去教室吧
-player: 可是它要砸死我了啊！！！
+player (eyes_closed): （你不愿再听下去，便下车了，但你困得睁不开眼，甚至想闭着眼走路）
+player (eyes_closed): （反正到底教学楼要穿过的那一段路只是操场，没什么台阶）
+player (horror): 等，等等......
+player (horror): （熟悉的感觉涌上来，眼前的教学楼似乎高山一般朝你压下来，你感到自己的腿软了）
+player (horror): （眩晕 想吐 恐惧）
+player (horror): 只是幻觉吧......只是，可是那楼不是裂了吗，不不不别自作多情，快去教室吧
+player (horror): 可是它要砸死我了啊！！！
 [signal arg="fallzone_start"]

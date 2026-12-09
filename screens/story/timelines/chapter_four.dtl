@@ -1,17 +1,17 @@
 [background arg="res://screens/story/art/classroom.png"]
 chenjie: 喂，{player_name}，喂！
-player: （回头）哎呦，你干嘛啊，天天坐我后面就知道拿笔杆子戳我
-chenjie: 你这脸色也太吓人了吧，你昨晚是不是又偷偷在被窝看男同小说了？看到几点?
+player (surprised): （回头）哎呦，你干嘛啊，天天坐我后面就知道拿笔杆子戳我
+chenjie (surprised): 你这脸色也太吓人了吧，你昨晚是不是又偷偷在被窝看男同小说了？看到几点?
 [wait time="3.0"]
-player: 对对对，我看了不少呢，你要看啥我回家去看了记下来，来学校当说书先生讲给你听
+player (happy_side): 对对对，我看了不少呢，你要看啥我回家去看了记下来，来学校当说书先生讲给你听
 player: （其实根本看不进去，你睡不着觉，想东想西不知道几点才睡着）
 chenjie: 那多没意思，我宿舍里藏了小说没看完，好东西必须得自己品鉴
 chenjie: 先别看你那日记本了，劳晴的作业你写了没，我抄抄
-player: 哪一份？
+player (horror): 哪一份？
 [wait time="1.0"]
-chenjie: 同步练习册P37-42啊
-player: ......
-player: ！！！
+chenjie (confused): 同步练习册P37-42啊
+player (eyes_closed): ......
+player (horror): ！！！
 player: 我去我忘了，同桌大人救救我！！！
 李老师: 行了都别趴桌子上睡觉了，要上课了不知道吗！来来来把练习册拿出来，这节课讲题，没写的自觉上后面站着去
-player: （又来了——你握笔的手发抖，胃部一阵阵痉挛，只觉得眼前天旋地转，但还是看准时机开始抄作业）
+player (disgust): （又来了——你握笔的手发抖，胃部一阵阵痉挛，只觉得眼前天旋地转，但还是看准时机开始抄作业）

@@ -674,11 +674,12 @@ func _get_or_make_character(name: String) -> DialogicCharacter:
 
 ## 立绘位置策略：主角在左，其余角色在右。
 ## Dialogic 的文本事件只会驱动 SPEAKER 模式容器，这里主动安排位置容器里的立绘。
+## 台词里带的差分（portrait）也在这里生效：切表情时复用同一角色节点，不会重复入场。
 const PORTRAITS_HIDDEN_SPEAKERS := ["父亲", "母亲"]
 const PROTAGONIST_NAME := "player"
 
 
-func _sync_portraits(character: DialogicCharacter) -> void:
+func _sync_portraits(character: DialogicCharacter, info_portrait: String) -> void:
 	if not Dialogic.has_subsystem("Portraits"):
 		return
 	# 旁白不改变场上立绘，避免画面闪空。
@@ -696,10 +697,13 @@ func _sync_portraits(character: DialogicCharacter) -> void:
 	for other: DialogicCharacter in Dialogic.Portraits.get_joined_characters():
 		if other != character and Dialogic.Portraits.portraits.get(other.get_identifier(), {}).get("position_id", "") == speaker_slot:
 			Dialogic.Portraits.leave_character(other, "", 0.0)
-	Dialogic.Portraits.join_character(character, character.default_portrait, speaker_slot, false, 1, "", "", 0.0)
+	var wanted_portrait := str(info_portrait).strip_edges()
+	if wanted_portrait.is_empty() or not wanted_portrait in character.portraits:
+		wanted_portrait = character.default_portrait
+	Dialogic.Portraits.join_character(character, wanted_portrait, speaker_slot, false, 1, "", "", 0.0)
 
 func _on_about_to_show_text(info: Dictionary) -> void:
-	_sync_portraits(info.get("character") as DialogicCharacter)
+	_sync_portraits(info.get("character") as DialogicCharacter, str(info.get("portrait", "")))
 	# 宿舍内那句棒球棍独白出现时，把物品图放到画面中。
 	if not _inside_dorm or is_instance_valid(_bat):
 		return

@@ -1,13 +1,13 @@
-[background arg="res://screens/start/art/bedroom.jpg"]
+[background arg="res://screens/start/art/bedroom.jpg" fade="0.0"]
 [signal arg="intro_show"]
 [wait time="1.0"]
 [signal arg="intro_next"]
 父亲: 叫你多少遍了，总是说马上起，怎么还赖在床上？你迟到了我可不管你！
-player: （突然惊醒，你的心脏还在狂跳）
-player: （根本没亮的天......又要去上学了）
-player: 我在起床了！我以为我起来了……
+player (def): （突然惊醒，你的心脏还在狂跳）
+player (horror): （根本没亮的天......又要去上学了）
+player (horror): 我在起床了！我以为我起来了……
 父亲: 来不及了，拿上饭直接走吧！我先下楼把车开过来
-player: （你听见家门发出“砰”一声巨响，实在让你烦躁的很）
-player: （快速将该带的都想办法抓手里，你打算上了车再收拾）
+player (angry): （你听见家门发出“砰”一声巨响，实在让你烦躁的很）
+player (angry): （快速将该带的都想办法抓手里，你打算上了车再收拾）
 母亲: 喂！名牌！
 [signal arg="intro_end"]
