@@ -13,12 +13,16 @@ var _speeds: Array[float] = []
 func setup(speed_button: OptionButton, history_button: Button) -> void:
 	_speed_button = speed_button
 	_history_button = history_button
+	# 剧情按钮只响应鼠标，不参与键盘焦点导航，避免回车再次触发按钮。
+	_speed_button.focus_mode = Control.FOCUS_NONE
+	_history_button.focus_mode = Control.FOCUS_NONE
 	# OptionButton 自带弹出菜单，不需要也不响应 pressed 信号。
 	# 直接用其 popup 的 id_pressed 拿到选中项。
 	_speed_button.get_popup().id_pressed.connect(_select_speed_id)
-	_history_button.pressed.connect(history_requested.emit)
+	_history_button.pressed.connect(_on_history_pressed)
 	_speed_button.get_popup().add_theme_font_size_override("font_size", 36)
 	_speed_button.resized.connect(_layout)
+	_speed_button.get_viewport().size_changed.connect(_layout)
 	_layout()
 
 
@@ -37,9 +41,15 @@ func contains_input(position: Vector2) -> bool:
 	return _speed_button.get_global_rect().has_point(position) or _history_button.get_global_rect().has_point(position)
 
 
+func _on_history_pressed() -> void:
+	_history_button.release_focus()
+	history_requested.emit()
+
+
 ## id_pressed 传的是 item 的 id（我们从 0 开始按顺序添加，id 即索引）。
 func _select_speed_id(id: int) -> void:
 	if id >= 0 and id < _speeds.size():
+		_speed_button.release_focus()
 		speed_changed.emit(_speeds[id])
 
 
@@ -49,5 +59,7 @@ func _layout() -> void:
 	var viewport_height := _speed_button.get_viewport_rect().size.y
 	_speed_button.size = Vector2(247, 50)
 	_history_button.size = Vector2(170, 50)
-	_speed_button.position = Vector2(viewport_width - 20 - _speed_button.size.x, viewport_height - 280 + 20)
+	# 文本框高度为 250，底部边距为 20；按钮放在文本框上方并留出 10 像素间距。
+	var button_y := viewport_height - 20.0 - 250.0 - 10.0 - _speed_button.size.y
+	_speed_button.position = Vector2(viewport_width - 20 - _speed_button.size.x, button_y)
 	_history_button.position = Vector2(_speed_button.position.x - _history_button.size.x - 12.0, _speed_button.position.y)

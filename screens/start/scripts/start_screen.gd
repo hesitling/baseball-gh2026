@@ -3,6 +3,8 @@ extends Control
 
 const FALL_ZONE := "res://screens/story/scenes/story_screen.tscn"
 const DEBUG_CHEAT_CODE := "0f144a8e7852325cacd84f532d8399bbc62ae9b2"
+const DEBUG_SKIP_FALLZONE_CHEAT_CODE := "dccc9f8de45b04512cfed093af857ee7f9dc29a8"
+const DEBUG_SKIP_FALLZONE_META := "debug_skip_fallzone"
 const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
 @onready var exit_dialog: ConfirmationDialog = %ExitDialog
 @onready var dialogue_cycle: Control = %DialogueCycle
@@ -59,13 +61,19 @@ func _quit_game() -> void:
 func _submit_debug_cheat_code(_submitted_text: String = "") -> void:
 	if not OS.is_debug_build() or _starting:
 		return
-	if debug_cheat_input.text.strip_edges() != DEBUG_CHEAT_CODE:
+	var code := debug_cheat_input.text.strip_edges()
+	get_tree().remove_meta(DEBUG_SKIP_HOMEWORK_META)
+	get_tree().remove_meta(DEBUG_SKIP_FALLZONE_META)
+	if code == DEBUG_CHEAT_CODE:
+		debug_cheat_status.text = "已启用调试跳转：跳过作业小游戏"
+		get_tree().set_meta(DEBUG_SKIP_HOMEWORK_META, true)
+	elif code == DEBUG_SKIP_FALLZONE_CHEAT_CODE:
+		debug_cheat_status.text = "已启用调试跳转：跳过 Fallzone"
+		get_tree().set_meta(DEBUG_SKIP_FALLZONE_META, true)
+	else:
 		debug_cheat_status.text = "作弊码无效"
 		debug_cheat_input.grab_focus()
 		return
-
-	debug_cheat_status.text = "已启用调试跳转"
-	get_tree().set_meta(DEBUG_SKIP_HOMEWORK_META, true)
 	_start_game()
 
 func _start_game() -> void:
@@ -80,5 +88,6 @@ func _start_game() -> void:
 			fade_layer.color.a = 0.0
 			dialogue_cycle.start_cycle()
 			get_tree().remove_meta(DEBUG_SKIP_HOMEWORK_META)
+			get_tree().remove_meta(DEBUG_SKIP_FALLZONE_META)
 			push_error("无法进入剧情：%s" % error_string(error))
 	)

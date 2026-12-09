@@ -7,6 +7,7 @@ const CLASSROOM_TIMELINE := "res://screens/story/timelines/classroom.dtl"
 const CHAPTER_FOUR_TIMELINE := "res://screens/story/timelines/chapter_four.dtl"
 const CHAPTER_FIVE_TIMELINE := "res://screens/story/timelines/chapter_five.dtl"
 const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
+const DEBUG_SKIP_FALLZONE_META := "debug_skip_fallzone"
 const DEBUG_PLAYER_NAME := "何晖"
 const CHAPTER_SIX_TIMELINE := "res://screens/story/timelines/chapter_six.dtl"
 const RETALIATION_TIMELINE := "res://screens/story/timelines/retaliation.dtl"
@@ -104,14 +105,18 @@ func _run_scene_transition(change: Callable) -> void:
 	await fade_in.finished
 	_transition_overlay.hide()
 	_scene_transitioning = false
+	_sync_story_controls_to_textbox()
 
 
 func _ready() -> void:
 	_create_transition_overlay()
 	_story_adapter = DialogicStoryAdapter.new()
 	var skip_homework := OS.is_debug_build() and get_tree().has_meta(DEBUG_SKIP_HOMEWORK_META) and bool(get_tree().get_meta(DEBUG_SKIP_HOMEWORK_META))
+	var skip_fallzone := OS.is_debug_build() and get_tree().has_meta(DEBUG_SKIP_FALLZONE_META) and bool(get_tree().get_meta(DEBUG_SKIP_FALLZONE_META))
 	if skip_homework:
 		get_tree().remove_meta(DEBUG_SKIP_HOMEWORK_META)
+	if skip_fallzone:
+		get_tree().remove_meta(DEBUG_SKIP_FALLZONE_META)
 	add_child(_story_adapter)
 	_story_adapter.intro_show_requested.connect(_show_intro)
 	_story_adapter.intro_next_requested.connect(_show_text_box)
@@ -134,12 +139,16 @@ func _ready() -> void:
 	_diary_access.closed.connect(_restore_diary_presentation)
 	Dialogic.Inputs.dialogic_action_priority.connect(_block_history_advance)
 	Dialogic.Text.about_to_show_text.connect(_on_about_to_show_text)
+	Dialogic.Text.textbox_visibility_changed.connect(_on_textbox_visibility_changed)
+	_speed_button_visible(false)
 	confirm_name.pressed.connect(_confirm_player_name)
 	resized.connect(_layout_name_card)
 	_layout_name_card()
 	blackout.show()
 	if skip_homework:
 		_start_after_homework.call_deferred()
+	elif skip_fallzone:
+		_start_after_fallzone.call_deferred()
 	else:
 		_story_adapter.start_timeline(INTRO_TIMELINE)
 
@@ -198,12 +207,28 @@ func _input(event: InputEvent) -> void:
 	Dialogic.Inputs.handle_input()
 	get_viewport().set_input_as_handled()
 
+func _on_textbox_visibility_changed(visible: bool) -> void:
+	if _diary_open or _ending_open or _scene_transitioning:
+		return
+	_speed_button_visible(visible)
+
+
+func _sync_story_controls_to_textbox() -> void:
+	if _diary_open or _ending_open or _scene_transitioning:
+		_speed_button_visible(false)
+		return
+	if Dialogic.has_subsystem("Text"):
+		_speed_button_visible(Dialogic.Text.is_textbox_visible())
+
+
 func _show_intro() -> void:
+	_speed_button_visible(false)
 	blackout.show()
 	intro_line.show()
 
 func _show_text_box() -> void:
 	blackout.hide()
+	_sync_story_controls_to_textbox.call_deferred()
 	intro_line.hide()
 func _finish_story() -> void:
 	_story_finished = true
@@ -262,6 +287,7 @@ func _apply_change_to_fallzone() -> void:
 	_fallzone = load("res://minigames/fallzone/scenes/fall_zone.tscn").instantiate()
 	Dialogic.Audio.stop_all_channels()
 	_fallzone.completed.connect(_resume_in_classroom, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+	_speed_button_visible(false)
 	hide()
 	Dialogic.Styles.get_layout_node().hide()
 	get_tree().root.add_child(_fallzone)
@@ -339,6 +365,16 @@ func _start_after_homework() -> void:
 	_chapter_five_playing = true
 	_story_adapter.start_timeline(CHAPTER_FIVE_TIMELINE)
 
+
+func _start_after_fallzone() -> void:
+	# 调试跳转模拟 Fallzone 已完成，直接进入返回教室后的剧情。
+	player_name = DEBUG_PLAYER_NAME
+	Dialogic.VAR.set_variable("player_name", player_name)
+	_story_finished = false
+	_show_text_box()
+	_classroom_playing = true
+	_story_adapter.start_timeline(CLASSROOM_TIMELINE)
+
 func _start_chapter_four() -> void:
 	_diary_open = false
 	_diary_access.unlock()
@@ -353,6 +389,7 @@ func _enter_homework() -> void:
 
 func _apply_enter_homework() -> void:
 	# 剧情保留昵称、回顾和教室背景，小游戏仅通过通关信号返回。
+	_speed_button_visible(false)
 	_homework = load("res://minigames/homework/scenes/homework.tscn").instantiate()
 	Dialogic.Audio.stop_all_channels()
 	_homework.completed.connect(_start_chapter_five, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
@@ -631,6 +668,9 @@ func _show_death_ending() -> void:
 	get_tree().change_scene_to_file("res://screens/start/scenes/start_screen.tscn")
 
 func _speed_button_visible(value: bool) -> void:
+	if not value:
+		%SpeedButton.release_focus()
+		%HistoryButton.release_focus()
 	%SpeedButton.visible = value
 	%HistoryButton.visible = value
 
@@ -666,6 +706,7 @@ func _show_native_line(who: String, words: String) -> void:
 
 func _hide_native_textbox() -> void:
 	Dialogic.Text.hide_textbox(true)
+	_speed_button_visible(false)
 
 
 ## 原生 layout 里没有角色资源时，用运行时角色显示名字（与 event_text.gd 的行为一致）。
@@ -709,6 +750,10 @@ func _sync_portraits(character: DialogicCharacter, info_portrait: String) -> voi
 	Dialogic.Portraits.join_character(character, wanted_portrait, speaker_slot, false, 1, "", "", 0.0)
 
 func _on_about_to_show_text(info: Dictionary) -> void:
+	# Dialogic 的文本框在非动画显示路径上不会发出可见性信号，
+	# 因此以即将显示台词作为显示自定义按钮的可靠时机。
+	if not _diary_open and not _ending_open and not _scene_transitioning:
+		_speed_button_visible(true)
 	_sync_portraits(info.get("character") as DialogicCharacter, str(info.get("portrait", "")))
 	# 宿舍内那句棒球棍独白出现时，把物品图放到画面中。
 	if not _inside_dorm or is_instance_valid(_bat):

@@ -1,5 +1,5 @@
 audio music - [fade="0.5"]
-[background arg="res://screens/story/art/classroom.png"]
+[background arg="res://screens/story/art/classroom.png" fade="0.0"]
 李老师: 行了，也没什么好讲的了
 李老师: 另外我要说啊，某些同学，自己心里有点数
 李老师: 每天作业也不写，来到学校呢就睡觉，上课抄作业，有什么意思？

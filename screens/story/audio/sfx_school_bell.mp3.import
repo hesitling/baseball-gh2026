@@ -2,12 +2,13 @@
 
 importer="mp3"
 type="AudioStreamMP3"
-uid="uid://o46qtmg03bft"
-valid=false
+uid="uid://drnvc04ehqhsu"
+path="res://.godot/imported/sfx_school_bell.mp3-8a35b5e7bddee64a2bea71387afa6275.mp3str"
 
 [deps]
 
 source_file="res://screens/story/audio/sfx_school_bell.mp3"
+dest_files=["res://.godot/imported/sfx_school_bell.mp3-8a35b5e7bddee64a2bea71387afa6275.mp3str"]
 
 [params]
 

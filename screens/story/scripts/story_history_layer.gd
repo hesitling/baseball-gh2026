@@ -20,6 +20,17 @@ func show_history() -> void:
 	_apply_name_colors()
 
 
+## 历史面板会让 Dialogic.paused=true，默认实现会同时暂停音频。
+## 历史回看不应中断背景音乐，因此只恢复音频通道（保留一次性音效的暂停状态）。
+func _on_show_history_pressed() -> void:
+	super._on_show_history_pressed()
+	var audio = DialogicUtil.autoload().get(&"Audio")
+	if audio == null:
+		return
+	for player: Node in audio.audio_node.get_children():
+		if player is AudioStreamPlayer:
+			player.stream_paused = false
+
 func _on_hide_history_pressed() -> void:
 	super._on_hide_history_pressed()
 	_restore_story_textbox()

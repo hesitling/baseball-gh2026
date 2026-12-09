@@ -3,6 +3,9 @@ extends CanvasLayer
 
 signal finished
 
+
+const PHRASE_FONT_SIZE := 96
+const PHRASE_INTERVAL := 0.8
 var active := false
 
 
@@ -25,8 +28,8 @@ func play() -> void:
 	for index in range(phrases.size()):
 		var label := Label.new()
 		label.text = phrases[index]
-		label.add_theme_font_size_override("font_size", 48)
-		label.add_theme_color_override("font_color", Color("f1e9e4"))
+		label.add_theme_font_size_override("font_size", PHRASE_FONT_SIZE)
+		label.add_theme_color_override("font_color", Color("ff0000"))
 		label.add_theme_color_override("font_shadow_color", Color("29202c"))
 		label.add_theme_constant_override("shadow_offset_x", 2)
 		label.add_theme_constant_override("shadow_offset_y", 2)
@@ -37,7 +40,7 @@ func play() -> void:
 		label.anchor_top = positions[index].y
 		label.rotation_degrees = angles[index]
 		if index < phrases.size() - 1:
-			await get_tree().create_timer(0.65).timeout
+			await get_tree().create_timer(PHRASE_INTERVAL).timeout
 	await get_tree().create_timer(2.0).timeout
 	shield.hide()
 	active = false
