@@ -57,8 +57,13 @@ func _layout() -> void:
 	# 按钮贴在屏幕右下角，位于原生文本框之上。
 	var viewport_width := _speed_button.get_viewport_rect().size.x
 	var viewport_height := _speed_button.get_viewport_rect().size.y
-	_speed_button.size = Vector2(247, 50)
-	_history_button.size = Vector2(170, 50)
+	# 两个控件的字体大小不同，主题会因此产生不同的最小高度；只设置 size 会被最小尺寸覆盖。
+	var button_height: float = maxf(_speed_button.get_combined_minimum_size().y, _history_button.get_combined_minimum_size().y)
+	var button_size := Vector2(247, button_height)
+	_speed_button.custom_minimum_size = button_size
+	_history_button.custom_minimum_size = button_size
+	_speed_button.size = button_size
+	_history_button.size = button_size
 	# 文本框高度为 250，底部边距为 20；按钮放在文本框上方并留出 10 像素间距。
 	var button_y := viewport_height - 20.0 - 250.0 - 10.0 - _speed_button.size.y
 	_speed_button.position = Vector2(viewport_width - 20 - _speed_button.size.x, button_y)

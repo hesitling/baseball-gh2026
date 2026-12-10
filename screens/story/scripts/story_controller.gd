@@ -56,6 +56,8 @@ var _diary_progress := 0
 var _diary_access: DiaryShortcut
 var _diary_hidden_items: Array[Node] = []
 var _diary_buttons_visible := true
+var _history_story_controls_visible := false
+var _history_diary_visible := false
 var _note: TextureRect
 var _chapter_eight_playing := false
 var _corridor_run: CorridorRun
@@ -137,6 +139,9 @@ func _ready() -> void:
 	add_child(_diary_access)
 	_diary_access.opened.connect(_begin_diary_presentation)
 	_diary_access.closed.connect(_restore_diary_presentation)
+	if Dialogic.has_subsystem("History"):
+		Dialogic.History.open_requested.connect(_on_history_opened)
+		Dialogic.History.close_requested.connect(_on_history_closed)
 	Dialogic.Inputs.dialogic_action_priority.connect(_block_history_advance)
 	Dialogic.Text.about_to_show_text.connect(_on_about_to_show_text)
 	Dialogic.Text.textbox_visibility_changed.connect(_on_textbox_visibility_changed)
@@ -666,6 +671,29 @@ func _show_death_ending() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().create_timer(2.0).timeout
 	get_tree().change_scene_to_file("res://screens/start/scenes/start_screen.tscn")
+
+func _on_history_opened() -> void:
+	# 历史层打开后只保留历史层自己的“返回”按钮。
+	_history_story_controls_visible = %SpeedButton.visible
+	_history_diary_visible = is_instance_valid(_diary_access) and _diary_access.visible
+	_speed_button_visible(false)
+	if _history_diary_visible:
+		_diary_access.hide()
+	var layout: Node = Dialogic.Styles.get_layout_node()
+	if layout != null:
+		var close_button: Button = layout.find_child("HideHistory", true, false) as Button
+		if close_button != null and not close_button.pressed.is_connected(_on_history_closed):
+			# 默认历史层的“返回”按钮直接调用关闭方法，不会发出 close_requested。
+			close_button.pressed.connect(_on_history_closed)
+
+
+func _on_history_closed() -> void:
+	_speed_button_visible(_history_story_controls_visible)
+	if _history_diary_visible and is_instance_valid(_diary_access):
+		_diary_access.show()
+	_history_story_controls_visible = false
+	_history_diary_visible = false
+
 
 func _speed_button_visible(value: bool) -> void:
 	if not value:

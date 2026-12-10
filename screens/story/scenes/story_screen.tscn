@@ -156,17 +156,17 @@ layer = 3
 
 [node name="HistoryButton" type="Button" parent="ButtonLayer" unique_id=669476702]
 unique_name_in_owner = true
-offset_left = 1423.0
+offset_left = 1421.0
 offset_top = 820.0
-offset_right = 1593.0
-offset_bottom = 870.0
+offset_right = 1591.0
+offset_bottom = 872.0
 theme_override_font_sizes/font_size = 30
 text = "回顾剧情"
 
 [node name="SpeedButton" type="OptionButton" parent="ButtonLayer" unique_id=1316530346]
 unique_name_in_owner = true
-offset_left = 1573.0
-offset_top = 820.0
-offset_right = 1820.0
-offset_bottom = 870.0
+offset_left = 1592.0
+offset_top = 821.0
+offset_right = 1839.0
+offset_bottom = 871.0
 theme_override_font_sizes/font_size = 36

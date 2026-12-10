@@ -11,17 +11,9 @@ content_margin_bottom = 70.0
 bg_color = Color(0, 0, 0, 0.72)
 border_color = Color(0.8, 0.8, 0.8, 0)
 
-[node name="ExampleHistoryScene" type="Control"]
-layout_direction = 1
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
+; 历史界面独立于背景所在的 CanvasLayer(-1)，避免被 StoryScreen 的全屏 Control 拦截输入。
+[node name="ExampleHistoryScene" type="CanvasLayer"]
+layer = 120
 script = ExtResource("1_4mqm3")
 font_use_global_size = null
 font_custom_size = null
@@ -32,7 +24,7 @@ font_custom_italics = null
 HistoryItem = ExtResource("2_x1xgk")
 disabled = null
 show_open_button = false
-show_close_button = false
+show_close_button = true
 
 [node name="HistoryBox" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
@@ -76,14 +68,18 @@ theme_override_font_sizes/font_size = 34
 
 [node name="HideHistory" type="Button" parent="."]
 visible = false
+z_index = 10
+mouse_filter = 0
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -150.0
-offset_top = 22.0
+offset_top = -78.0
 offset_right = -30.0
-offset_bottom = 78.0
+offset_bottom = -22.0
 grow_horizontal = 0
 size_flags_horizontal = 4
 size_flags_vertical = 4
