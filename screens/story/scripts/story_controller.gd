@@ -366,6 +366,8 @@ func _start_after_homework() -> void:
 	player_name = DEBUG_PLAYER_NAME
 	Dialogic.VAR.set_variable("player_name", player_name)
 	_story_finished = false
+	# 跳过的第四幕入口原本会解锁日记回看，这里补齐该状态，不提前解锁后续日记。
+	_diary_access.unlock()
 	_show_text_box()
 	_chapter_five_playing = true
 	_story_adapter.start_timeline(CHAPTER_FIVE_TIMELINE)
@@ -752,6 +754,8 @@ func _get_or_make_character(name: String) -> DialogicCharacter:
 ## 台词里带的差分（portrait）也在这里生效：切表情时复用同一角色节点，不会重复入场。
 const PORTRAITS_HIDDEN_SPEAKERS := ["父亲", "母亲"]
 const PROTAGONIST_NAME := "player"
+## 台词身份与立绘身份分开：名字和历史记录仍使用原角色，立绘共用同一节点。
+const PORTRAIT_CHARACTER_ALIASES := {"mystery": "huangyao"}
 
 
 func _sync_portraits(character: DialogicCharacter, info_portrait: String) -> void:
@@ -760,18 +764,21 @@ func _sync_portraits(character: DialogicCharacter, info_portrait: String) -> voi
 	# 旁白不改变场上立绘，避免画面闪空。
 	if character == null:
 		return
+	var portrait_identifier: String = PORTRAIT_CHARACTER_ALIASES.get(character.get_identifier(), "")
+	if not portrait_identifier.is_empty():
+		character = DialogicResourceUtil.get_character_resource(portrait_identifier)
 	if character.portraits.is_empty():
-		Dialogic.Portraits.leave_all_characters("", 0.0)
+		Dialogic.Portraits.leave_all_characters("Instant Out", 0.0)
 		return
 	# 父母只靠台词呈现，宿舍内也不显示人物。
 	if _inside_dorm or character.display_name in PORTRAITS_HIDDEN_SPEAKERS:
-		Dialogic.Portraits.leave_all_characters("", 0.0)
+		Dialogic.Portraits.leave_all_characters("Instant Out", 0.0)
 		return
 	var speaker_slot := "left" if character.get_identifier() == PROTAGONIST_NAME else "right"
 	# 同一位置换了人，先让上一位下场，避免叠在一起。
 	for other: DialogicCharacter in Dialogic.Portraits.get_joined_characters():
 		if other != character and Dialogic.Portraits.portraits.get(other.get_identifier(), {}).get("position_id", "") == speaker_slot:
-			Dialogic.Portraits.leave_character(other, "", 0.0)
+			Dialogic.Portraits.leave_character(other, "Instant Out", 0.0)
 	var wanted_portrait := str(info_portrait).strip_edges()
 	if wanted_portrait.is_empty() or not wanted_portrait in character.portraits:
 		wanted_portrait = character.default_portrait

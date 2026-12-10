@@ -70,8 +70,7 @@ func end_timeline() -> void:
 	# 条目；下一次 clear() 的 _clear_state() 就会报
 	# "previously freed is not a subclass of the expected argument class"。
 	# 节点还有效时逐个下场，能让字典正常清空。
-	# 注意：不能用 Portraits.get_joined_characters()，
-	# 上游实现把 joined 判断写反了（返回的是未上场的角色）。
+	# 按底层 joined 状态遍历，跳过未上场或无法解析资源的角色。
 	if Dialogic.has_subsystem("Portraits"):
 		for identifier: String in Dialogic.Portraits.portraits.keys():
 			var info: Dictionary = Dialogic.Portraits.portraits[identifier]

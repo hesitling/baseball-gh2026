@@ -1,5 +1,5 @@
 audio music "res://screens/story/audio/bgm_scene7_2.ogg" [fade="0.5"]
-[background arg="res://screens/story/art/classroom.png"]
+[background arg="res://screens/story/art/classroom.png" fade="0.0"]
 chenjie (surprised): {player_name}！
 player: 啊，抱歉，刚刚没听清楚你说什么
 chenjie (confused): 你没事吧？你浑身都在抖
