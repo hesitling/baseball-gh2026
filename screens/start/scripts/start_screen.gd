@@ -2,6 +2,8 @@ extends Control
 ## 开始界面流程编排：节点样式和具体表现由子节点脚本负责。
 
 const FALL_ZONE := "res://screens/story/scenes/story_screen.tscn"
+const MENU_BGM := "res://screens/story/audio/bgm_main_menu.ogg"
+const DialogicPortraitsGuard = preload("res://screens/story/scripts/dialogic_portraits_guard.gd")
 const DEBUG_CHEAT_CODE := "0f144a8e7852325cacd84f532d8399bbc62ae9b2"
 const DEBUG_SKIP_FALLZONE_CHEAT_CODE := "dccc9f8de45b04512cfed093af857ee7f9dc29a8"
 const DEBUG_SKIP_FALLZONE_META := "debug_skip_fallzone"
@@ -15,6 +17,12 @@ const DEBUG_SKIP_HOMEWORK_META := "debug_skip_homework"
 var _starting := false
 
 func _ready() -> void:
+	# 提前初始化并隐藏剧情布局，避免进入剧情时 Dialogic.start() 清空正在播放的音乐。
+	DialogicPortraitsGuard.drop_stale_entries(Dialogic)
+	DialogicPortraitsGuard.sanitize_animation_meta(Dialogic)
+	Dialogic.clear()
+	var layout: Node = Dialogic.Styles.load_style()
+	layout.hide()
 	get_tree().auto_accept_quit = false
 	exit_dialog.min_size = Vector2i(598, 260)
 	exit_dialog.get_label().add_theme_font_size_override("font_size", 24)
@@ -30,6 +38,10 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		debug_cheat_input.text_submitted.connect(_submit_debug_cheat_code)
 		debug_cheat_panel.get_node("Content/Row/Submit").pressed.connect(_submit_debug_cheat_code)
+
+	# clear() 会延迟释放旧播放器，等一帧后再启动，避免对旧节点创建渐出动画。
+	await get_tree().process_frame
+	Dialogic.Audio.update_audio("music", MENU_BGM, {"fade_length": 0.5})
 
 func _exit_tree() -> void:
 	get_tree().auto_accept_quit = true

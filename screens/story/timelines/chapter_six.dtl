@@ -1,6 +1,6 @@
 audio music "res://screens/story/audio/bgm_winter_wonders.ogg" [fade="0.5"]
 [background arg="res://screens/story/art/cafeteria.jpg"]
-audio "res://screens/story/audio/sfx_cafeteria_ambience.ogg" [volume="-12"]
+audio cafeteria "res://screens/story/audio/sfx_cafeteria_ambience.ogg" [volume="-12"]
 chenjie: 哎，你有看到刚刚排队咱身后那个人吗？
 player: 没有欸
 chenjie: 那你听过那个棒球棍的校园传说吗，据说谁拥有那个神秘棒球棍就能变成理科天才的那个

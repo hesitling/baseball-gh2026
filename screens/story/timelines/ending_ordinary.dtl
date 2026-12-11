@@ -1,3 +1,4 @@
+audio music "res://screens/story/audio/bgm_i_could_be_the_one.mp3" [fade="0.5"]
 [background arg="#000000"]
 [signal arg="ending_line|0"]
 [wait_input hide_text="false"]

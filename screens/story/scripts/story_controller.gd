@@ -638,6 +638,7 @@ func _show_baseball_bat() -> void:
 		var texture_size := baseball_bat_texture.get_size()
 		_bat.size.x = _bat.size.y * texture_size.x / texture_size.y
 	add_child(_bat)
+	_bat.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	if baseball_bat_texture == null:
 		# 简单棍形供物品出现时使用，正式素材可直接替换纹理。
 		var shape := Polygon2D.new()

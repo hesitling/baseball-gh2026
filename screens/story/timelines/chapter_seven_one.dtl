@@ -2,6 +2,7 @@ audio music -
 [background arg="res://screens/story/art/cafeteria.jpg" fade="0.0"]
 player: 算了，我懒得理她，吃完饭我们回去吧
 chenjie: 好哦好哦
+audio cafeteria - [fade="0.7"]
 [background arg="res://screens/story/art/classroom.png" fade="0.7" wait="true"]
 player: （打开日记本，正打算记些东西）嗯？
 player (surprised): （你发现一张小纸条夹在日记本里）
